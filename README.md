@@ -1,6 +1,6 @@
-# 🎵 linktomusic
+# mozaical
 
-## 📌 Table of Contents
+## Table of Contents
 
 * [Overview](#-overview)
 
@@ -26,22 +26,22 @@
 
 * [License & Acknowledgments](#-license--acknowledgments)
 
-## 💡 Overview
+##  Overview
 
 When downloading audio from online video and music links using standard command-line tools, you are typically left with messy filenames, stripped ID3 tags, missing cover art, and cumbersome post-processing steps.
 
 **`linktomusic`** is an ultra-fast, zero-hassle terminal utility designed to solve this once and for all. It takes any supported streaming URL and converts it directly into your preferred audio format (**FLAC**, **WAV**, **M4A**, or **MP3**), automatically injecting custom titles, artist tags, album names, and high-resolution cover art in a single command.
 
-## ⚖️ The Problem vs. The Solution
+##  The Problem vs. The Solution
 
-| **What Gets Handled** | **Standard Download Tools (yt-dlp, etc.)** | **Manual Post-Processing** | **linktomusic 🚀** | 
-| **Audio Format Conversion** | ⚠️ Manual flags needed | ⚠️ Separate ffmpeg commands | ✅ Integrated selection (`flac`, `wav`, `m4a`, `mp3`) | 
-| **Custom Filename Templates** | ⚠️ Complex format strings | ⚠️ Manual renaming | ✅ Automated & Clean | 
-| **Embedded Track Metadata** | ❌ Often stripped or generic | ⚠️ Scripting required | ✅ Auto-injected & Custom tags | 
-| **Embedded Album Cover Art** | ⚠️ Requires separate flags | ⚠️ Manual embedding tools | ✅ Auto-embedded from source/file | 
-| **Uncompressed PCM WAV Support** | ⚠️ Generic output | ⚠️ Manual conversion | ✅ Direct high-res WAV export | 
+| **What Gets Handled** | **Standard Download Tools (yt-dlp, etc.)** | **Manual Post-Processing** | **mozaical** | 
+| **Audio Format Conversion** |  Manual flags needed | Separate ffmpeg commands |  Integrated selection (`flac`, `wav`, `m4a`, `mp3`) | 
+| **Custom Filename Templates** |  Complex format strings |  Manual renaming |  Automated & Clean | 
+| **Embedded Track Metadata** |  Often stripped or generic |  Scripting required |  Auto-injected & Custom tags | 
+| **Embedded Album Cover Art** |  Requires separate flags |  Manual embedding tools |  Auto-embedded from source/file | 
+| **Uncompressed PCM WAV Support** |  Generic output |  Manual conversion |  Direct high-res WAV export | 
 
-## 🖥️ Terminal Preview
+##  Terminal Preview
 
 ### 1. Converting a Link to FLAC with Custom Metadata & Cover Art
 
@@ -87,19 +87,19 @@ Target: https://example.com/track/67890 (Format: WAV - Uncompressed PCM)
 
 ```
 
-## ✨ Key Features
+##  Key Features
 
-* **🎛️ Multi-Format Powerhouse:** Seamlessly convert any media link into **FLAC** (lossless), **WAV** (uncompressed PCM studio master), **M4A** (AAC high efficiency), or **MP3** (universal compatibility).
+* ** Multi-Format Powerhouse:** Seamlessly convert any media link into **FLAC** (lossless), **WAV** (uncompressed PCM studio master), **M4A** (AAC high efficiency), or **MP3** (universal compatibility).
 
-* **🏷️ Advanced Metadata Tagging:** Instantly inject or override ID3 and Vorbis tags including track title, artist name, album, track number, and release year.
+* ** Advanced Metadata Tagging:** Instantly inject or override ID3 and Vorbis tags including track title, artist name, album, track number, and release year.
 
-* **🎨 Embedded Artwork Support:** Automatically attach or custom-supply album cover images (`.jpg`, `.png`) directly into the final audio file container.
+* ** Embedded Artwork Support:** Automatically attach or custom-supply album cover images (`.jpg`, `.png`) directly into the final audio file container.
 
-* **✏️ Smart Custom Filenames:** Define clean output naming templates or custom file basenames without manual post-renaming.
+* ** Smart Custom Filenames:** Define clean output naming templates or custom file basenames without manual post-renaming.
 
-* **⚡ Blazing Fast & Lightweight:** Zero heavy GUI dependencies. Starts instantly, runs smoothly in scripts, and optimizes CPU/network usage.
+* ** Blazing Fast & Lightweight:** Zero heavy GUI dependencies. Starts instantly, runs smoothly in scripts, and optimizes CPU/network usage.
 
-## 📥 Installation
+##  Installation
 
 ### Method 1: Automated Script (Recommended)
 
@@ -118,7 +118,7 @@ sudo make install
 
 ```
 
-## 🚀 Quick Start & Common Workflows
+##  Quick Start & Common Workflows
 
 ### 1. Convert to FLAC with Custom Metadata
 
@@ -176,7 +176,7 @@ Options:
 
 ```
 
-## ⚙️ Configuration
+##  Configuration
 
 `linktomusic` works effortlessly out of the box, but you can configure default formats, default output paths, and tagging rules in `~/.config/linktomusic/config.toml`:
 
@@ -191,7 +191,7 @@ template = "{artist} - {title}"
 
 ```
 
-## 🔍 How It Works (Under the Hood)
+##  How It Works (Under the Hood)
 
 ```
 flowchart TD
@@ -218,7 +218,7 @@ flowchart TD
 
 5. **Final Output:** Saves the clean, finished audio file to your target directory.
 
-## 🗺️ Roadmap
+##  Roadmap
 
 * \[x\] Core URL conversion pipeline
 
@@ -234,7 +234,7 @@ flowchart TD
 
 * \[ \] Built-in audio normalization filters
 
-## 🤝 Contributing
+##  Contributing
 
 Contributions make the open-source community an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**!
 
@@ -250,11 +250,11 @@ Contributions make the open-source community an amazing place to learn, inspire,
 
 Feel free to check the [Issues](https://github.com/your-username/linktomusic/issues) page to report bugs or suggest new features!
 
-## 📜 License & Acknowledgments
+##  License & Acknowledgments
 
 Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for more information.
 
-### 💖 Powered By
+###  Powered By
 
 * [**yt-dlp**](https://github.com/yt-dlp/yt-dlp) — For robust and reliable media extraction.
 
