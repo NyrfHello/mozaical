@@ -32,15 +32,6 @@ When downloading audio from online video and music links using standard command-
 
 **`linktomusic`** is an ultra-fast, zero-hassle terminal utility designed to solve this once and for all. It takes any supported streaming URL and converts it directly into your preferred audio format (**FLAC**, **WAV**, **M4A**, or **MP3**), automatically injecting custom titles, artist tags, album names, and high-resolution cover art in a single command.
 
-##  The Problem vs. The Solution
-
-| **What Gets Handled** | **Standard Download Tools (yt-dlp, etc.)** | **Manual Post-Processing** | **mozaical** | 
-| **Audio Format Conversion** |  Manual flags needed | Separate ffmpeg commands |  Integrated selection (`flac`, `wav`, `m4a`, `mp3`) | 
-| **Custom Filename Templates** |  Complex format strings |  Manual renaming |  Automated & Clean | 
-| **Embedded Track Metadata** |  Often stripped or generic |  Scripting required |  Auto-injected & Custom tags | 
-| **Embedded Album Cover Art** |  Requires separate flags |  Manual embedding tools |  Auto-embedded from source/file | 
-| **Uncompressed PCM WAV Support** |  Generic output |  Manual conversion |  Direct high-res WAV export | 
-
 ##  Terminal Preview
 
 ### 1. Converting a Link to FLAC with Custom Metadata & Cover Art
