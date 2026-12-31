@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LinkToMusic</title>
+  <title>mozaical</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -11,27 +11,50 @@
 
   <main class="glass-container">
     <header class="app-header">
-      <h1>LinkToMusic</h1>
-      <p>Convert links, attach custom artwork, and export high-res audio.</p>
+      <h3>yo please i need frontend help</h3>
+      <h1>mozaical (indev) </h1>
+      
+      <p>find music at ease, attach custom artwork, and export high-res audio.</p>
     </header>
 
     <form id="music-form" class="form-grid">
-      <!-- 1. Input Link -->
+      <!-- 0. Search YouTube / Spotify (backed by free iTunes API) -->
       <section class="field-group">
-        <label for="music-link">Input Link</label>
-        <input 
-          type="url" 
-          id="music-link" 
-          name="link"
-          placeholder="https://www.youtube.com/watch?v=... or SoundCloud URL" 
-          autocomplete="off"
-        />
+        <label for="yt-search-input">Search Music</label>
+        <div class="segmented-control" role="radiogroup" aria-label="Search source">
+          <input type="radio" name="search_source" id="src-youtube" value="youtube" checked />
+          <label for="src-youtube">YouTube</label>
+
+          <input type="radio" name="search_source" id="src-itunes" value="itunes" />
+          <label for="src-itunes">Spotify</label>
+        </div>
+        <div class="search-row">
+          <input
+            type="text"
+            id="yt-search-input"
+            placeholder="Search YouTube song or artist..."
+            autocomplete="off"
+          />
+          <button type="button" id="search-btn" class="secondary-btn">Search</button>
+        </div>
+        <p id="search-status" class="search-status" hidden></p>
+        <ul id="search-results" class="search-results" hidden></ul>
+        <div id="search-pagination" class="search-pagination" hidden>
+          <button type="button" id="search-prev-btn" class="secondary-btn" disabled>Previous</button>
+          <span id="search-page-info" class="search-page-info">Page 1</span>
+          <button type="button" id="search-next-btn" class="secondary-btn" disabled>Next</button>
+        </div>
       </section>
 
-      <!-- NEW: Custom Song Title & Artist Inputs -->
-      <div class="media-grid">
+      <input type="hidden" id="album-name" name="album_name" value="" />
+      <input type="hidden" id="music-link" name="link" value="" />
+
+      <details class="optional-options">
+        <summary>Custom title, artist &amp; artwork (Optional)</summary>
+        <!-- NEW: Custom Song Title & Artist Inputs -->
+        <div class="media-grid">
         <section class="field-group">
-          <label for="song-title">Song Title (Optional)</label>
+          <label for="song-title">Song Title (Optional, auto-detected if empty)</label>
           <input 
             type="text" 
             id="song-title" 
@@ -41,7 +64,7 @@
           />
         </section>
         <section class="field-group">
-          <label for="artist-name">Artist Name (Optional)</label>
+          <label for="artist-name">Artist Name (Optional, auto-detected if empty)</label>
           <input 
             type="text" 
             id="artist-name" 
@@ -56,7 +79,7 @@
       <div class="media-grid">
         <!-- Cover Image -->
         <section class="field-group">
-          <label for="cover-url">Input Cover Image</label>
+          <label for="cover-url">Input Cover Image (Optional, uses thumbnail if empty)</label>
           <input 
             type="url" 
             id="cover-url" 
@@ -69,6 +92,7 @@
             <span class="drop-hint">or drag it here / <strong>browse</strong></span>
             <img class="preview-img" id="cover-preview" alt="Cover preview" width="140" hidden />
           </div>
+          <p id="cover-status" class="cover-status" hidden></p>
         </section>
 
         <!-- Album Image -->
@@ -88,6 +112,7 @@
           </div>
         </section>
       </div>
+      </details>
 
       <!-- 3. Select Audio Format / File -->
       <section class="field-group">
@@ -119,6 +144,6 @@
     </form>
   </main>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=5"></script>
 </body>
 </html>
