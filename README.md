@@ -41,8 +41,14 @@ php -d upload_max_filesize=200M -d post_max_size=210M -S localhost:8000
 | File | Purpose |
 | --- | --- |
 | `index.html` | Main form, search toggle, pagination, and optional metadata dropdown |
-| `script.js` | Search, pagination, image drag/drop/paste previews, and form submission |
-| `convert.php` | Search endpoint (YouTube and iTunes), `yt-dlp` download, image normalization, and `ffmpeg` conversion |
+| `js/image-zones.js` | Image drag/drop/paste/URL previews and local audio filename display |
+| `js/search.js` | Search, pagination, result selection, and fallback cover preview |
+| `js/convert.js` | Form submission to `convert.php` and file download handling |
+| `convert.php` | HTTP entrypoint for search, download, artwork prep, and conversion |
+| `php/common.php` | Logging, JSON errors, URL validation, duration formatting, and cleanup |
+| `php/metadata.php` | Channel cleaning, YouTube title/artist parsing, and thumbnail picking |
+| `php/search.php` | YouTube (`yt-dlp`) and iTunes search API handlers with pagination |
+| `php/media.php` | Image download, PNG normalization, and `ffmpeg` command builder |
 | `.env.example` | Placeholder template left from an earlier Spotify API setup (not currently read by `convert.php`) |
 | `.gitignore` | Ignores `.env`, other `.env.*` files (except `.env.example`), and `temp_downloads/` |
 
