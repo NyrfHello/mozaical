@@ -63,11 +63,12 @@ test("form field names preserved", () => {
   }
 });
 
-test("scripts are wired and shell.js is loaded", () => {
-  const order = ["js/image-zones.js", "js/search.js", "js/convert.js", "js/history.js", "js/shell.js"].map((src) => html.indexOf(src));
-  for (const [i, idx] of order.entries()) assert.ok(idx !== -1, `missing script index ${i}`);
-  assert.ok(order[0] < order[1] && order[1] < order[2], "legacy script order must be image-zones, search, convert");
-  assert.ok(order[2] < order[3] && order[3] < order[4], "history and shell scripts must load after convert");
+test("scripts are wired via ES module entrypoint", () => {
+  assert.match(html, /<script\s+type="module"\s+src="js\/main\.js/);
+  const mainJs = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
+  for (const mod of ["./image-zones.js", "./preview.js", "./search.js", "./search-history.js", "./convert.js", "./history.js", "./shell.js"]) {
+    assert.ok(mainJs.includes(mod), `js/main.js must import ${mod}`);
+  }
 });
 
 test("old placeholder copy removed", () => {
@@ -127,7 +128,9 @@ test("style.css puts history in the left sidebar and adds a collapsed rail", () 
   assert.match(css, /\.history-meta\s+strong[\s\S]*text-overflow:\s*ellipsis/);
 });
 
+const previewJs = readFileSync(new URL("../js/preview.js", import.meta.url), "utf8");
 const searchJs = readFileSync(new URL("../js/search.js", import.meta.url), "utf8");
+const searchHistoryJs = readFileSync(new URL("../js/search-history.js", import.meta.url), "utf8");
 const shellJs = readFileSync(new URL("../js/shell.js", import.meta.url), "utf8");
 const historyJs = readFileSync(new URL("../js/history.js", import.meta.url), "utf8");
 const convertJs = readFileSync(new URL("../js/convert.js", import.meta.url), "utf8");
@@ -136,9 +139,9 @@ test("search.js syncs the action bar with selection and typed metadata", () => {
   for (const id of ["bar-title", "bar-artist", "bar-cover", "search-empty"]) {
     assert.ok(searchJs.includes(id), `search.js must reference #${id}`);
   }
-  assert.match(searchJs, /function\s+syncActionBar\s*\(/);
-  const selectBody = searchJs.slice(searchJs.indexOf("function selectSearchResult"), searchJs.indexOf("function renderSearchResults"));
-  assert.match(selectBody, /syncActionBar\s*\(/);
+  assert.match(searchJs, /syncActionBar\s*=\s*\(\)\s*=>/);
+  const selectBody = searchJs.slice(searchJs.indexOf("selectSearchResult ="), searchJs.indexOf("renderSearchResults ="));
+  assert.match(selectBody, /syncActionBar\s*\(\)/);
   assert.match(searchJs, /songTitleInput\.addEventListener\(\s*["']input["']/);
   assert.match(searchJs, /artistNameInput\.addEventListener\(\s*["']input["']/);
   assert.match(searchJs, /searchEmpty\.hidden\s*=/);
@@ -190,16 +193,15 @@ test("history.js persists and renders download history safely", () => {
 const imageZonesJs = readFileSync(new URL("../js/image-zones.js", import.meta.url), "utf8");
 
 test("local audio upload clears stale search selection", () => {
-  assert.match(imageZonesJs, /let\s+onLocalAudioChange\s*=/);
-  assert.match(imageZonesJs, /onLocalAudioChange\s*\(/);
-  assert.match(searchJs, /function\s+clearSearchSelection\s*\(/);
-  assert.match(searchJs, /onLocalAudioChange\s*=/);
+  assert.match(imageZonesJs, /clearAudioInput/);
+  assert.match(imageZonesJs, /callbacks\.onLocalAudioChange\s*\(/);
+  assert.match(searchJs, /clearSearchSelection\s*=\s*\(\)\s*=>/);
+  assert.match(searchJs, /handleLocalAudioChange\s*=/);
   assert.match(convertJs, /formData\.append\(\s*["']link["']\s*,\s*audioFile\s*\?\s*["']["']\s*:\s*link\s*\)/);
-  assert.match(convertJs, /if\s*\(\s*!audioFile\s*&&\s*albumName\s*\)/);
-  assert.match(convertJs, /if\s*\(\s*!audioFile\s*&&\s*selectedSource\s*===\s*["']itunes["']/);
-  const selectBody = searchJs.slice(searchJs.indexOf("function selectSearchResult"), searchJs.indexOf("function renderSearchResults"));
-  assert.match(selectBody, /audioFileInput\.value\s*=\s*["']["']/);
-  assert.match(selectBody, /No file selected/);
+  assert.match(convertJs, /if\s*\(\s*albumName\s*\)/);
+  assert.match(convertJs, /if\s*\(\s*!audioFile\s*&&\s*selected\.source\s*===\s*["']itunes["']/);
+  const selectBody = searchJs.slice(searchJs.indexOf("selectSearchResult ="), searchJs.indexOf("renderSearchResults ="));
+  assert.match(selectBody, /callbacks\.clearAudioInput\s*\(\)/);
 });
 
 test("search history dropdown is wired safely under the search bar", () => {
@@ -207,12 +209,12 @@ test("search history dropdown is wired safely under the search bar", () => {
   assert.match(html, /class="search-input-wrap"/);
   assert.match(css, /\.search-history-dropdown/);
   assert.match(css, /\.search-history-remove/);
-  assert.match(searchJs, /mozaical\.searchHistory\.v1/);
-  assert.match(searchJs, /localStorage/);
-  assert.match(searchJs, /addSearchHistory/);
-  assert.match(searchJs, /removeSearchHistory/);
-  assert.match(searchJs, /textContent/);
-  assert.doesNotMatch(searchJs, /innerHTML/);
+  assert.match(searchHistoryJs, /mozaical\.searchHistory\.v1/);
+  assert.match(searchHistoryJs, /localStorage/);
+  assert.match(searchHistoryJs, /addSearchHistory/);
+  assert.match(searchHistoryJs, /removeSearchHistory/);
+  assert.match(searchHistoryJs, /textContent/);
+  assert.doesNotMatch(searchHistoryJs, /innerHTML/);
 });
 
 const lightCss = readFileSync(new URL("../style-light.css", import.meta.url), "utf8");
@@ -244,4 +246,36 @@ test("mozaical logo and favicon SVGs are wired", () => {
   const logo = readFileSync(new URL("../logo.svg", import.meta.url), "utf8");
   assert.match(favicon, /<svg[^>]*viewBox="0 0 32 32"/);
   assert.match(logo, /<svg[^>]*viewBox="0 0 32 32"/);
+});
+
+const convertPhp = readFileSync(new URL("../convert.php", import.meta.url), "utf8");
+const searchPhp = readFileSync(new URL("../php/search.php", import.meta.url), "utf8");
+
+test("QoL controls, metadata fields, toasts, cancel, prefs, preview, and shortcuts are wired", () => {
+  for (const id of ["track-year", "track-genre", "cover-clear", "album-clear", "audio-clear", "search-clear", "cancel-btn", "output-filename-preview", "toast-region"]) {
+    assert.match(html, new RegExp(`id="${id}"`), `missing id="${id}"`);
+  }
+  assert.match(html, /name="year"/);
+  assert.match(html, /name="genre"/);
+  assert.match(convertPhp, /register_shutdown_function/);
+  assert.match(searchPhp, /preview_url/);
+  assert.match(searchPhp, /'year'/);
+  assert.match(searchPhp, /'genre'/);
+  assert.match(convertJs, /AbortController/);
+  assert.match(convertJs, /showToast/);
+  assert.doesNotMatch(convertJs, /\balert\s*\(/);
+  assert.match(convertJs, /mozaical\.format/);
+  assert.match(searchJs, /mozaical\.searchSource/);
+  assert.match(searchJs, /preview-play-btn/);
+  assert.match(previewJs, /stopPreviewAudio/);
+  assert.match(previewJs, /togglePreviewAudio/);
+  assert.doesNotMatch(previewJs, /innerHTML/);
+  assert.match(searchHistoryJs, /ArrowDown/);
+  assert.match(searchJs, /mozaical:history-select/);
+  assert.match(historyJs, /mozaical:history-select/);
+  assert.match(historyJs, /history-load-btn/);
+  for (const name of ["types.ts", "toast.ts", "image-zones.ts", "preview.ts", "search.ts", "search-history.ts", "convert.ts", "history.ts", "shell.ts", "main.ts"]) {
+    const tsSrc = readFileSync(new URL(`../src/${name}`, import.meta.url), "utf8");
+    assert.doesNotMatch(tsSrc, /@ts-ignore|@ts-expect-error|:\s*any\b/, `unsafe TS escape in src/${name}`);
+  }
 });
