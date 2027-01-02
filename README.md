@@ -2,7 +2,7 @@
 
 A small in-development PHP web app for searching songs, attaching custom metadata and artwork, and exporting audio files as **WAV**, **FLAC**, or **M4A**.
 
-> Still in development: `index.html` links to `style.css`, which is not included in the repo yet, so the UI renders as plain HTML for now.
+The UI uses a dark Spotify/Stay-style shell: a metadata sidebar, searchable results area, and a fixed action bar that mirrors the selected track and format controls.
 
 ## Features
 
@@ -40,10 +40,13 @@ php -d upload_max_filesize=200M -d post_max_size=210M -S localhost:8000
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | Main form, search toggle, pagination, and optional metadata dropdown |
+| `index.html` | Stay/Spotify shell markup: sidebar, topbar search, results, and action bar |
+| `style.css` | Dark shell theme, design tokens, and responsive drawer/action-bar rules |
 | `js/image-zones.js` | Image drag/drop/paste/URL previews and local audio filename display |
-| `js/search.js` | Search, pagination, result selection, and fallback cover preview |
+| `js/search.js` | Search, pagination, result selection, fallback cover preview, and action-bar sync |
+| `js/shell.js` | Mobile metadata drawer toggle with Escape/backdrop handling |
 | `js/convert.js` | Form submission to `convert.php` and file download handling |
+| `tests/shell.test.mjs` | Static contract checks for shell IDs, styles, and JS wiring |
 | `convert.php` | HTTP entrypoint for search, download, artwork prep, and conversion |
 | `php/common.php` | Logging, JSON errors, URL validation, duration formatting, and cleanup |
 | `php/metadata.php` | Channel cleaning, YouTube title/artist parsing, and thumbnail picking |
