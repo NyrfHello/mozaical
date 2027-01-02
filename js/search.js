@@ -29,6 +29,7 @@ let selectedResultTitle = "";
 let selectedResultArtist = "";
 let selectedThumbnail = "";
 let selectedSource = "";
+let failedCoverSrc = "";
 let searchRequestSeq = 0;
 let currentSearchQuery = "";
 let currentSearchSource = "youtube";
@@ -85,7 +86,7 @@ function syncActionBar() {
 
   const previewSrc = (!coverPreview.hidden && coverPreview.getAttribute("src")) || "";
   const coverSrc = previewSrc || (isHttpUrl(selectedThumbnail) ? selectedThumbnail : "");
-  if (!coverSrc) {
+  if (!coverSrc || coverSrc === failedCoverSrc) {
     setBarEmpty(true);
     return;
   }
@@ -97,7 +98,14 @@ function syncActionBar() {
   }
 }
 
-barCover.addEventListener("error", () => setBarEmpty(true));
+barCover.addEventListener("error", () => {
+  failedCoverSrc = barCover.getAttribute("src") || "";
+  setBarEmpty(true);
+});
+
+barCover.addEventListener("load", () => {
+  failedCoverSrc = "";
+});
 
 onCustomArtChange = () => {
   syncFallbackCoverPreview();

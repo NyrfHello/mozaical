@@ -113,6 +113,7 @@ test("search.js syncs the action bar with selection and typed metadata", () => {
   assert.match(searchJs, /songTitleInput\.addEventListener\(\s*["']input["']/);
   assert.match(searchJs, /artistNameInput\.addEventListener\(\s*["']input["']/);
   assert.match(searchJs, /searchEmpty\.hidden\s*=/);
+  assert.match(searchJs, /failedCoverSrc/);
 });
 
 test("shell.js wires the mobile sidebar drawer", () => {
@@ -121,4 +122,6 @@ test("shell.js wires the mobile sidebar drawer", () => {
   assert.match(shellJs, /Escape/);
   assert.match(shellJs, /sidebar-backdrop/);
   assert.match(shellJs, /sidebar-toggle/);
+  assert.match(shellJs, /metadata-sidebar/);
+  assert.match(shellJs, /\.focus\s*\(/);
 });
