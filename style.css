@@ -9,6 +9,7 @@
   --accent: #fff;
   --radius: 8px;
   --sidebar-w: 300px;
+  --history-w: 280px;
   --action-h: 84px;
 }
 
@@ -66,7 +67,7 @@ summary {
 /* Shell */
 .app-shell {
   display: grid;
-  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr) var(--history-w);
   gap: 8px;
   min-height: 100vh;
   padding: 8px 8px calc(var(--action-h) + 16px);
@@ -595,9 +596,208 @@ summary {
   cursor: not-allowed;
 }
 
+/* Download history sidebar */
+.history-sidebar {
+  background: var(--panel);
+  border-radius: var(--radius);
+  padding: 20px 16px;
+  position: sticky;
+  top: 8px;
+  height: calc(100vh - var(--action-h) - 24px);
+  max-height: calc(100vh - var(--action-h) - 24px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.history-sidebar:focus-visible {
+  outline-offset: -2px;
+}
+
+.history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.history-header h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.history-clear-btn {
+  background: transparent;
+  border: 1px solid var(--surface);
+  border-radius: 999px;
+  color: var(--ink-2);
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.history-clear-btn:hover {
+  background: var(--surface);
+  border-color: var(--hover);
+  color: var(--ink);
+}
+
+.history-empty {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+
+.history-thumb {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--hover);
+  color: var(--ink-2);
+  font-size: 16px;
+}
+
+.history-thumb::before {
+  content: "♪";
+}
+
+.history-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.history-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.history-meta strong,
+.history-meta > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-meta strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.history-meta > span {
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.history-meta small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--ink-3);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.history-format {
+  color: var(--ink);
+  background: var(--hover);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
 /* Mobile drawer */
 .sidebar-backdrop {
   display: none;
+}
+
+@media (max-width: 1100px) {
+  .app-shell {
+    grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  }
+
+  .history-sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    z-index: 40;
+    width: min(320px, 86vw);
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    padding-top: 72px;
+    border-radius: var(--radius) 0 0 var(--radius);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0s linear 0.2s;
+  }
+
+  .app-shell.history-open .history-sidebar {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform 0.2s ease, visibility 0s;
+  }
+
+  .history-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    padding: 0;
+    background: rgba(0, 0, 0, 0.6);
+    cursor: pointer;
+  }
+
+  #history-toggle {
+    display: inline-flex;
+    position: relative;
+    z-index: 45;
+  }
 }
 
 @media (max-width: 900px) {
@@ -813,7 +1013,8 @@ summary {
     scroll-behavior: auto !important;
   }
 
-  .sidebar {
+  .sidebar,
+  .history-sidebar {
     transition: none !important;
   }
 }

@@ -87,6 +87,37 @@ form.addEventListener("submit", async (e) => {
     a.remove();
     URL.revokeObjectURL(downloadUrl);
 
+    const previewEl = document.getElementById("cover-preview");
+    const previewSrc = previewEl && !previewEl.hidden ? previewEl.getAttribute("src") || "" : "";
+    const thumbnailCandidate = /^https?:\/\//i.test(previewSrc)
+      ? previewSrc
+      : typeof selectedThumbnail === "string"
+        ? selectedThumbnail
+        : "";
+    const selectedTitle =
+      typeof selectedResultTitle === "string" ? selectedResultTitle.trim() : "";
+    const selectedArtist =
+      typeof selectedResultArtist === "string" ? selectedResultArtist.trim() : "";
+    const localTitle = audioFile ? audioFile.name.replace(/\.[^.]+$/, "") : "";
+    document.dispatchEvent(
+      new CustomEvent("mozaical:download", {
+        detail: {
+          title: songTitle || selectedTitle || localTitle || filename.replace(/\.[^.]+$/, ""),
+          artist: artistName || selectedArtist || (audioFile ? "Local upload" : ""),
+          format,
+          filename,
+          source: audioFile
+            ? "local"
+            : selectedSource === "itunes"
+              ? "spotify"
+              : selectedSource === "youtube"
+                ? "youtube"
+                : "link",
+          thumbnail: /^https?:\/\//i.test(thumbnailCandidate) ? thumbnailCandidate : "",
+        },
+      })
+    );
+
     processBtn.textContent = "Downloaded!";
     setTimeout(() => {
       processBtn.textContent = originalText;

@@ -9,6 +9,7 @@
 <body>
   <form id="music-form" class="app-shell">
     <button type="button" class="sidebar-backdrop" id="sidebar-backdrop" aria-label="Close metadata panel" hidden></button>
+    <button type="button" class="sidebar-backdrop history-backdrop" id="history-backdrop" aria-label="Close download history" hidden></button>
 
     <aside class="sidebar" id="metadata-sidebar" aria-label="Custom metadata and artwork">
       <div class="brand">
@@ -108,6 +109,26 @@
           <input type="radio" name="search_source" id="src-itunes" value="itunes" />
           <label for="src-itunes">Spotify</label>
         </div>
+
+        <button
+          type="button"
+          id="history-toggle"
+          class="icon-btn"
+          aria-controls="history-sidebar"
+          aria-expanded="false"
+          aria-label="Toggle download history"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+            <path
+              d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
       </header>
 
       <section class="results-area" aria-label="Search results">
@@ -127,6 +148,15 @@
         </nav>
       </section>
     </div>
+
+    <aside class="history-sidebar" id="history-sidebar" aria-labelledby="history-title" tabindex="-1">
+      <div class="history-header">
+        <h2 id="history-title">Download history</h2>
+        <button type="button" id="history-clear" class="history-clear-btn" hidden>Clear</button>
+      </div>
+      <p id="history-empty" class="history-empty">No downloads yet. Converted tracks will show up here.</p>
+      <ul id="history-list" class="history-list" hidden></ul>
+    </aside>
 
     <input type="hidden" id="album-name" name="album_name" value="" />
     <input type="hidden" id="music-link" name="link" value="" />
@@ -162,6 +192,7 @@
   <script src="js/image-zones.js?v=1"></script>
   <script src="js/search.js?v=3"></script>
   <script src="js/convert.js?v=1"></script>
+  <script src="js/history.js?v=1"></script>
   <script src="js/shell.js?v=1"></script>
 </body>
 </html>
