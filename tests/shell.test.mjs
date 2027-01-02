@@ -71,7 +71,7 @@ test("style.css defines the Stay design tokens", () => {
     "--ink": "#fff",
     "--ink-2": "#b3b3b3",
     "--ink-3": "#a7a7a7",
-    "--accent": "#1ed760",
+    "--accent": "#fff",
     "--radius": "8px",
     "--sidebar-w": "300px",
     "--action-h": "84px",
