@@ -2,7 +2,7 @@
 
 A small in-development PHP web app for searching songs, attaching custom metadata and artwork, and exporting audio files as **WAV**, **FLAC**, or **M4A**.
 
-The UI uses a dark Spotify/Stay-style shell: a metadata sidebar, searchable results area, a download history sidebar, and a fixed action bar that mirrors the selected track and format controls.
+The UI uses a dark Spotify/Stay-style shell: a collapsible left sidebar with metadata and download history, a searchable results area, and a fixed action bar that mirrors the selected track and format controls.
 
 ## Features
 
@@ -14,7 +14,7 @@ The UI uses a dark Spotify/Stay-style shell: a metadata sidebar, searchable resu
   - **Local audio uploads:** Supports `.wav`, `.flac`, and `.m4a` files. Uses the filename as the title and `LinkToMusic` as the artist when those fields are blank.
 - **Optional overrides:** Collapsible **Custom title, artist & artwork (Optional)** dropdown lets you override song title, artist name, cover image, or album image via URL, drag and drop, clipboard paste, or file upload.
 - **Format conversion:** Exports **WAV** (16-bit PCM with ID3v2.3 tags), **FLAC**, or **M4A** (256 kbps AAC) using `ffmpeg`, then cleans up temporary files in `temp_downloads/`.
-- **Download history:** Successful conversions are saved in browser `localStorage` (last 20 entries) and listed in the history sidebar with title, artist, format, and time; use **Clear** to empty it. On narrower screens the history opens as a right-side drawer.
+- **Download history:** Successful conversions are saved in browser `localStorage` (last 20 entries) and listed in the left sidebar with title, artist, format, and time; use **Clear** to empty it. On desktop the sidebar can collapse into a narrow icon rail for quick access to metadata and history; on mobile the sidebar opens as a drawer.
 
 ## Requirements
 
@@ -47,7 +47,7 @@ php -d upload_max_filesize=200M -d post_max_size=210M -S localhost:8000
 | `js/search.js` | Search, pagination, result selection, fallback cover preview, and action-bar sync |
 | `js/convert.js` | Form submission to `convert.php`, file download handling, and download-history event |
 | `js/history.js` | localStorage-backed download history rendering and clear action |
-| `js/shell.js` | Mobile metadata and history drawer toggles with Escape/backdrop handling |
+| `js/shell.js` | Mobile sidebar drawer toggle and collapsible desktop sidebar rail controls |
 | `tests/shell.test.mjs` | Static contract checks for shell IDs, styles, and JS wiring |
 | `convert.php` | HTTP entrypoint for search, download, artwork prep, and conversion |
 | `php/common.php` | Logging, JSON errors, URL validation, duration formatting, and cleanup |

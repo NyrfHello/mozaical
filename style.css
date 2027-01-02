@@ -9,7 +9,7 @@
   --accent: #fff;
   --radius: 8px;
   --sidebar-w: 300px;
-  --history-w: 280px;
+  --sidebar-collapsed-w: 72px;
   --action-h: 84px;
 }
 
@@ -67,7 +67,7 @@ summary {
 /* Shell */
 .app-shell {
   display: grid;
-  grid-template-columns: var(--sidebar-w) minmax(0, 1fr) var(--history-w);
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
   gap: 8px;
   min-height: 100vh;
   padding: 8px 8px calc(var(--action-h) + 16px);
@@ -96,6 +96,22 @@ summary {
 }
 
 /* Brand & sidebar form */
+.brand {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  background: var(--panel);
+}
+
+.brand-copy {
+  min-width: 0;
+}
+
 .brand h1 {
   margin: 0;
   font-size: 22px;
@@ -107,6 +123,16 @@ summary {
   margin: 4px 0 0;
   color: var(--ink-2);
   font-size: 12px;
+}
+
+.icon-btn.sidebar-collapse-btn {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+}
+
+.sidebar-rail {
+  display: none;
 }
 
 .optional-options summary {
@@ -596,23 +622,17 @@ summary {
   cursor: not-allowed;
 }
 
-/* Download history sidebar */
-.history-sidebar {
-  background: var(--panel);
-  border-radius: var(--radius);
-  padding: 20px 16px;
-  position: sticky;
-  top: 8px;
-  height: calc(100vh - var(--action-h) - 24px);
-  max-height: calc(100vh - var(--action-h) - 24px);
-  overflow-y: auto;
+/* Download history section */
+.download-history {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--surface);
 }
 
-.history-sidebar:focus-visible {
+.download-history:focus-visible {
   outline-offset: -2px;
 }
 
@@ -625,7 +645,7 @@ summary {
 
 .history-header h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
@@ -746,58 +766,47 @@ summary {
   letter-spacing: 0.03em;
 }
 
+/* Collapsible desktop sidebar */
+@media (min-width: 901px) {
+  .app-shell.sidebar-collapsed {
+    grid-template-columns: var(--sidebar-collapsed-w) minmax(0, 1fr);
+  }
+
+  .app-shell.sidebar-collapsed .sidebar {
+    padding: 12px 10px;
+    align-items: center;
+    overflow-x: hidden;
+  }
+
+  .app-shell.sidebar-collapsed .brand {
+    justify-content: center;
+  }
+
+  .app-shell.sidebar-collapsed .brand-copy,
+  .app-shell.sidebar-collapsed .optional-options,
+  .app-shell.sidebar-collapsed .download-history {
+    display: none;
+  }
+
+  .app-shell.sidebar-collapsed .sidebar-collapse-btn svg {
+    transform: rotate(180deg);
+  }
+
+  .app-shell.sidebar-collapsed .sidebar-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .sidebar-rail .icon-btn {
+    display: inline-flex;
+  }
+}
+
 /* Mobile drawer */
 .sidebar-backdrop {
   display: none;
-}
-
-@media (max-width: 1100px) {
-  .app-shell {
-    grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
-  }
-
-  .history-sidebar {
-    position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: auto;
-    z-index: 40;
-    width: min(320px, 86vw);
-    height: 100vh;
-    height: 100dvh;
-    max-height: 100dvh;
-    padding-top: 72px;
-    border-radius: var(--radius) 0 0 var(--radius);
-    transform: translateX(100%);
-    visibility: hidden;
-    transition: transform 0.2s ease, visibility 0s linear 0.2s;
-  }
-
-  .app-shell.history-open .history-sidebar {
-    transform: translateX(0);
-    visibility: visible;
-    transition: transform 0.2s ease, visibility 0s;
-  }
-
-  .history-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 30;
-    display: block;
-    width: 100%;
-    height: 100%;
-    border: 0;
-    padding: 0;
-    background: rgba(0, 0, 0, 0.6);
-    cursor: pointer;
-  }
-
-  #history-toggle {
-    display: inline-flex;
-    position: relative;
-    z-index: 45;
-  }
 }
 
 @media (max-width: 900px) {
@@ -845,6 +854,10 @@ summary {
     display: inline-flex;
     position: relative;
     z-index: 45;
+  }
+
+  .icon-btn.sidebar-collapse-btn {
+    display: none;
   }
 
   .topbar {
@@ -1013,8 +1026,7 @@ summary {
     scroll-behavior: auto !important;
   }
 
-  .sidebar,
-  .history-sidebar {
+  .sidebar {
     transition: none !important;
   }
 }

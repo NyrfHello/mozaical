@@ -8,16 +8,78 @@
 </head>
 <body>
   <form id="music-form" class="app-shell">
-    <button type="button" class="sidebar-backdrop" id="sidebar-backdrop" aria-label="Close metadata panel" hidden></button>
-    <button type="button" class="sidebar-backdrop history-backdrop" id="history-backdrop" aria-label="Close download history" hidden></button>
+    <button type="button" class="sidebar-backdrop" id="sidebar-backdrop" aria-label="Close sidebar" hidden></button>
 
-    <aside class="sidebar" id="metadata-sidebar" aria-label="Custom metadata and artwork">
+    <aside class="sidebar" id="metadata-sidebar" aria-label="Metadata, artwork, and download history">
       <div class="brand">
-        <h1>mozaical</h1>
-        <p>Search, tag, and export audio.</p>
+        <div class="brand-copy">
+          <h1>mozaical</h1>
+          <p>Search, tag, and export audio.</p>
+        </div>
+        <button
+          type="button"
+          id="sidebar-collapse"
+          class="icon-btn sidebar-collapse-btn"
+          aria-controls="metadata-sidebar"
+          aria-expanded="true"
+          aria-label="Collapse sidebar"
+          title="Collapse sidebar"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+            <path
+              d="M15 6l-6 6 6 6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
       </div>
 
-      <details class="optional-options" open>
+      <nav class="sidebar-rail" aria-label="Sidebar sections">
+        <button
+          type="button"
+          id="rail-metadata"
+          class="icon-btn rail-btn"
+          aria-label="Open metadata and artwork"
+          title="Metadata &amp; artwork"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+            <path
+              d="M4 6h16M4 12h16M4 18h16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+            <circle cx="9" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="2" />
+            <circle cx="15" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="2" />
+            <circle cx="11" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="2" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          id="rail-history"
+          class="icon-btn rail-btn"
+          aria-label="Open download history"
+          title="Download history"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+            <path
+              d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      </nav>
+
+      <details class="optional-options" id="metadata-options" open>
         <summary>Custom metadata &amp; artwork</summary>
 
         <div class="field-group">
@@ -75,6 +137,15 @@
           </div>
         </div>
       </details>
+
+      <section class="download-history" id="history-section" aria-labelledby="history-title" tabindex="-1">
+        <div class="history-header">
+          <h2 id="history-title">Download history</h2>
+          <button type="button" id="history-clear" class="history-clear-btn" hidden>Clear</button>
+        </div>
+        <p id="history-empty" class="history-empty">No downloads yet. Converted tracks will show up here.</p>
+        <ul id="history-list" class="history-list" hidden></ul>
+      </section>
     </aside>
 
     <div class="main-column">
@@ -109,26 +180,6 @@
           <input type="radio" name="search_source" id="src-itunes" value="itunes" />
           <label for="src-itunes">Spotify</label>
         </div>
-
-        <button
-          type="button"
-          id="history-toggle"
-          class="icon-btn"
-          aria-controls="history-sidebar"
-          aria-expanded="false"
-          aria-label="Toggle download history"
-        >
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
-            <path
-              d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </button>
       </header>
 
       <section class="results-area" aria-label="Search results">
@@ -148,15 +199,6 @@
         </nav>
       </section>
     </div>
-
-    <aside class="history-sidebar" id="history-sidebar" aria-labelledby="history-title" tabindex="-1">
-      <div class="history-header">
-        <h2 id="history-title">Download history</h2>
-        <button type="button" id="history-clear" class="history-clear-btn" hidden>Clear</button>
-      </div>
-      <p id="history-empty" class="history-empty">No downloads yet. Converted tracks will show up here.</p>
-      <ul id="history-list" class="history-list" hidden></ul>
-    </aside>
 
     <input type="hidden" id="album-name" name="album_name" value="" />
     <input type="hidden" id="music-link" name="link" value="" />

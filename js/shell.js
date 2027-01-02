@@ -1,22 +1,22 @@
-// Mobile metadata and download history drawer toggles
+// Mobile metadata drawer and collapsible desktop sidebar
 (() => {
   const form = document.getElementById("music-form");
   const toggle = document.getElementById("sidebar-toggle");
   const sidebar = document.getElementById("metadata-sidebar");
   const backdrop = document.getElementById("sidebar-backdrop");
-  const historyToggle = document.getElementById("history-toggle");
-  const historySidebar = document.getElementById("history-sidebar");
-  const historyBackdrop = document.getElementById("history-backdrop");
+  const collapseBtn = document.getElementById("sidebar-collapse");
+  const railMetadata = document.getElementById("rail-metadata");
+  const railHistory = document.getElementById("rail-history");
+  const metadataOptions = document.getElementById("metadata-options");
+  const historySection = document.getElementById("history-section");
   const searchResults = document.getElementById("search-results");
   if (!form || !toggle || !sidebar || !backdrop) return;
 
+  const COLLAPSE_KEY = "mozaical.sidebarCollapsed";
   const focusableSelector =
     'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 
-  function setSidebarOpen(open, restoreFocus = true) {
-    if (open && historySidebar && form.classList.contains("history-open")) {
-      setHistoryOpen(false, false);
-    }
+  function setOpen(open) {
     const wasOpen = form.classList.contains("sidebar-open");
     form.classList.toggle("sidebar-open", open);
     toggle.setAttribute("aria-expanded", open ? "true" : "false");
@@ -24,56 +24,81 @@
     if (open === wasOpen) return;
 
     if (open) {
-      const first = sidebar.querySelector(focusableSelector);
-      if (first) first.focus();
-    } else if (restoreFocus) {
+      const candidates = sidebar.querySelectorAll(focusableSelector);
+      for (const candidate of candidates) {
+        const rect = candidate.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          candidate.focus();
+          break;
+        }
+      }
+    } else {
       toggle.focus();
     }
   }
 
-  function setHistoryOpen(open, restoreFocus = true) {
-    if (!historyToggle || !historySidebar || !historyBackdrop) return;
-    if (open && form.classList.contains("sidebar-open")) {
-      setSidebarOpen(false, false);
-    }
-    const wasOpen = form.classList.contains("history-open");
-    form.classList.toggle("history-open", open);
-    historyToggle.setAttribute("aria-expanded", open ? "true" : "false");
-    historyBackdrop.hidden = !open;
-    if (open === wasOpen) return;
-
-    if (open) {
-      historySidebar.focus();
-    } else if (restoreFocus) {
-      historyToggle.focus();
+  function setCollapsed(collapsed, persist = true) {
+    if (!collapseBtn) return;
+    form.classList.toggle("sidebar-collapsed", collapsed);
+    collapseBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
+    collapseBtn.setAttribute("aria-label", label);
+    collapseBtn.title = label;
+    if (persist) {
+      try {
+        localStorage.setItem(COLLAPSE_KEY, collapsed ? "1" : "0");
+      } catch (_) {}
     }
   }
 
   toggle.addEventListener("click", () => {
-    setSidebarOpen(!form.classList.contains("sidebar-open"));
+    setOpen(!form.classList.contains("sidebar-open"));
   });
 
-  backdrop.addEventListener("click", () => setSidebarOpen(false));
-
-  if (historyToggle && historySidebar && historyBackdrop) {
-    historyToggle.addEventListener("click", () => {
-      setHistoryOpen(!form.classList.contains("history-open"));
-    });
-    historyBackdrop.addEventListener("click", () => setHistoryOpen(false));
-  }
+  backdrop.addEventListener("click", () => setOpen(false));
 
   document.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
-    if (form.classList.contains("sidebar-open")) {
-      setSidebarOpen(false);
-    } else if (form.classList.contains("history-open")) {
-      setHistoryOpen(false);
+    if (e.key === "Escape" && form.classList.contains("sidebar-open")) {
+      setOpen(false);
     }
   });
 
   if (searchResults) {
     searchResults.addEventListener("click", (e) => {
-      if (e.target.closest("button.search-result-item")) setSidebarOpen(false);
+      if (e.target.closest("button.search-result-item")) setOpen(false);
+    });
+  }
+
+  if (collapseBtn) {
+    let stored = "";
+    try {
+      stored = localStorage.getItem(COLLAPSE_KEY) || "";
+    } catch (_) {}
+    setCollapsed(stored === "1", false);
+
+    collapseBtn.addEventListener("click", () => {
+      setCollapsed(!form.classList.contains("sidebar-collapsed"));
+    });
+  }
+
+  if (railMetadata) {
+    railMetadata.addEventListener("click", () => {
+      setCollapsed(false);
+      if (metadataOptions) {
+        metadataOptions.open = true;
+        const summary = metadataOptions.querySelector("summary");
+        if (summary) summary.focus();
+      }
+    });
+  }
+
+  if (railHistory) {
+    railHistory.addEventListener("click", () => {
+      setCollapsed(false);
+      if (historySection) {
+        historySection.scrollIntoView({ block: "nearest" });
+        historySection.focus({ preventScroll: true });
+      }
     });
   }
 })();

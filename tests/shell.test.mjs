@@ -25,11 +25,18 @@ test("new shell element IDs exist", () => {
   }
 });
 
-test("download history element IDs exist", () => {
-  for (const id of ["history-toggle", "history-sidebar", "history-backdrop", "history-list", "history-empty", "history-clear"]) {
+test("download history lives inside the left metadata sidebar", () => {
+  for (const id of ["history-section", "history-list", "history-empty", "history-clear"]) {
     assert.match(html, new RegExp(`id="${id}"`), `missing id="${id}"`);
   }
-  assert.match(html, /class="icon-btn"[^>]*id="history-toggle"|id="history-toggle"[^>]*class="icon-btn"/);
+  const sidebarStart = html.indexOf('id="metadata-sidebar"');
+  const sidebarEnd = html.indexOf("</aside>", sidebarStart);
+  assert.ok(sidebarStart !== -1 && sidebarEnd > sidebarStart, "metadata sidebar must exist");
+  const sidebarHtml = html.slice(sidebarStart, sidebarEnd);
+  for (const id of ["history-section", "history-list", "history-empty", "history-clear", "sidebar-collapse", "rail-metadata", "rail-history"]) {
+    assert.match(sidebarHtml, new RegExp(`id="${id}"`), `#${id} must be inside the left sidebar`);
+  }
+  assert.doesNotMatch(html, /id="history-toggle"|id="history-backdrop"|class="history-sidebar"/);
 });
 
 test("form wraps the shell and carries structural classes", () => {
@@ -82,7 +89,7 @@ test("style.css defines the Stay design tokens", () => {
     "--accent": "#fff",
     "--radius": "8px",
     "--sidebar-w": "300px",
-    "--history-w": "280px",
+    "--sidebar-collapsed-w": "72px",
     "--action-h": "84px",
   };
   for (const [name, value] of Object.entries(tokens)) {
@@ -101,7 +108,6 @@ test("style.css respects reduced motion", () => {
 });
 
 test("style.css adds mobile drawer and compact breakpoints", () => {
-  assert.match(css, /@media\s*\(max-width:\s*1100px\)/);
   assert.match(css, /@media\s*\(max-width:\s*900px\)/);
   assert.match(css, /@media\s*\(max-width:\s*720px\)/);
   assert.match(css, /\.app-shell\.sidebar-open/);
@@ -110,12 +116,14 @@ test("style.css adds mobile drawer and compact breakpoints", () => {
   assert.match(css, /translateX\(0/);
 });
 
-test("style.css lays out the history sidebar and its drawer state", () => {
-  assert.match(css, /\.history-sidebar/);
-  assert.match(css, /grid-template-columns:\s*var\(--sidebar-w\)\s+minmax\(0,\s*1fr\)\s+var\(--history-w\)/);
-  assert.match(css, /\.app-shell\.history-open\s+\.history-sidebar/);
-  assert.match(css, /translateX\(100%\)/);
-  assert.match(css, /\.history-backdrop/);
+test("style.css puts history in the left sidebar and adds a collapsed rail", () => {
+  assert.match(css, /\.download-history/);
+  assert.match(css, /grid-template-columns:\s*var\(--sidebar-w\)\s+minmax\(0,\s*1fr\)/);
+  assert.match(css, /@media\s*\(min-width:\s*901px\)/);
+  assert.match(css, /\.app-shell\.sidebar-collapsed/);
+  assert.match(css, /grid-template-columns:\s*var\(--sidebar-collapsed-w\)\s+minmax\(0,\s*1fr\)/);
+  assert.match(css, /\.sidebar-rail/);
+  assert.doesNotMatch(css, /\.history-sidebar|\.history-backdrop|\.history-open/);
   assert.match(css, /\.history-meta\s+strong[\s\S]*text-overflow:\s*ellipsis/);
 });
 
@@ -147,12 +155,12 @@ test("shell.js wires the mobile sidebar drawer", () => {
   assert.match(shellJs, /\.focus\s*\(/);
 });
 
-test("shell.js coordinates the history drawer", () => {
-  assert.match(shellJs, /history-open/);
-  assert.match(shellJs, /history-toggle/);
-  assert.match(shellJs, /history-sidebar/);
-  assert.match(shellJs, /history-backdrop/);
-  assert.match(shellJs, /historyToggle/);
+test("shell.js wires the collapsible sidebar rail", () => {
+  for (const token of ["sidebar-collapsed", "sidebar-collapse", "rail-metadata", "rail-history", "sidebarCollapsed", "metadata-options", "history-section"]) {
+    assert.ok(shellJs.includes(token), `shell.js must reference ${token}`);
+  }
+  assert.match(shellJs, /localStorage/);
+  assert.match(shellJs, /scrollIntoView/);
 });
 
 test("convert.js announces successful downloads for history", () => {
@@ -167,6 +175,7 @@ test("history.js persists and renders download history safely", () => {
   assert.match(historyJs, /mozaical\.downloadHistory\.v1/);
   assert.match(historyJs, /localStorage/);
   assert.match(historyJs, /mozaical:download/);
+  assert.match(historyJs, /history-section/);
   assert.match(historyJs, /history-list/);
   assert.match(historyJs, /history-empty/);
   assert.match(historyJs, /history-clear/);

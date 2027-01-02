@@ -5,7 +5,7 @@
   const list = document.getElementById("history-list");
   const empty = document.getElementById("history-empty");
   const clearBtn = document.getElementById("history-clear");
-  const sidebar = document.getElementById("history-sidebar");
+  const historySection = document.getElementById("history-section");
   if (!list || !empty || !clearBtn) return;
 
   const normalizeEntry = (entry) => ({
@@ -144,7 +144,7 @@
     entries = [];
     save();
     render();
-    if (sidebar) sidebar.focus();
+    if (historySection) historySection.focus();
   });
 
   window.addEventListener("storage", (event) => {
