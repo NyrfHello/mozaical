@@ -78,7 +78,7 @@ summary {
   padding: 20px 16px;
   position: sticky;
   top: 8px;
-  align-self: start;
+  height: calc(100vh - var(--action-h) - 24px);
   max-height: calc(100vh - var(--action-h) - 24px);
   overflow-y: auto;
   display: flex;
@@ -612,7 +612,9 @@ summary {
     bottom: 0;
     z-index: 40;
     width: min(300px, 86vw);
-    max-height: none;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
     border-radius: 0 var(--radius) var(--radius) 0;
     transform: translateX(-100%);
     visibility: hidden;
