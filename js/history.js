@@ -2,9 +2,11 @@
 (() => {
   const STORAGE_KEY = "mozaical.downloadHistory.v1";
   const MAX_ENTRIES = 20;
+  const DEFAULT_VISIBLE = 5;
   const list = document.getElementById("history-list");
   const empty = document.getElementById("history-empty");
   const clearBtn = document.getElementById("history-clear");
+  const moreBtn = document.getElementById("history-more");
   const historySection = document.getElementById("history-section");
   if (!list || !empty || !clearBtn) return;
 
@@ -36,6 +38,7 @@
   };
 
   let entries = load();
+  let expanded = false;
 
   const save = () => {
     try {
@@ -75,10 +78,30 @@
     list.hidden = !hasEntries;
     empty.hidden = hasEntries;
     clearBtn.hidden = !hasEntries;
-    if (!hasEntries) return;
+    if (!hasEntries) {
+      expanded = false;
+      if (moreBtn) moreBtn.hidden = true;
+      return;
+    }
+
+    const hiddenCount = entries.length - DEFAULT_VISIBLE;
+    if (hiddenCount <= 0) {
+      expanded = false;
+    }
+    const visibleEntries = !expanded && hiddenCount > 0
+      ? entries.slice(0, DEFAULT_VISIBLE)
+      : entries;
+
+    if (moreBtn) {
+      moreBtn.hidden = hiddenCount <= 0;
+      if (hiddenCount > 0) {
+        moreBtn.textContent = expanded ? "Show less" : `View +${hiddenCount} more`;
+        moreBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
+      }
+    }
 
     const fragment = document.createDocumentFragment();
-    for (const entry of entries) {
+    for (const entry of visibleEntries) {
       const item = document.createElement("li");
       item.className = "history-item";
       if (entry.filename) item.title = entry.filename;
@@ -111,7 +134,21 @@
       }
 
       meta.appendChild(details);
-      item.append(createThumb(entry), meta);
+
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "history-remove-btn";
+      removeBtn.setAttribute("aria-label", `Remove ${entry.title} from download history`);
+      removeBtn.title = "Remove from history";
+      removeBtn.textContent = "×";
+      removeBtn.addEventListener("click", () => {
+        entries = entries.filter((item) => item !== entry);
+        save();
+        render();
+        if (!entries.length && historySection) historySection.focus();
+      });
+
+      item.append(createThumb(entry), meta, removeBtn);
       fragment.appendChild(item);
     }
 
@@ -140,8 +177,16 @@
     render();
   });
 
+  if (moreBtn) {
+    moreBtn.addEventListener("click", () => {
+      expanded = !expanded;
+      render();
+    });
+  }
+
   clearBtn.addEventListener("click", () => {
     entries = [];
+    expanded = false;
     save();
     render();
     if (historySection) historySection.focus();
