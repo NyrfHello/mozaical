@@ -34,14 +34,14 @@ form.addEventListener("submit", async (e) => {
 
     const albumName = albumNameInput.value.trim();
     const formData = new FormData();
-    formData.append("link", link);
+    formData.append("link", audioFile ? "" : link);
     formData.append("song_title", songTitle);
     formData.append("artist_name", artistName);
-    if (albumName) formData.append("album_name", albumName);
+    if (!audioFile && albumName) formData.append("album_name", albumName);
     formData.append("audio_format", format);
     formData.append("cover_url", coverUrl);
     formData.append("album_url", albumUrl);
-    if (selectedSource === "itunes" && selectedThumbnail && !coverFile && !coverUrl && !albumFile && !albumUrl) {
+    if (!audioFile && selectedSource === "itunes" && selectedThumbnail && !coverFile && !coverUrl && !albumFile && !albumUrl) {
       formData.append("fallback_cover_url", selectedThumbnail);
     }
     if (coverFile) formData.append("cover_file", coverFile);
@@ -91,13 +91,13 @@ form.addEventListener("submit", async (e) => {
     const previewSrc = previewEl && !previewEl.hidden ? previewEl.getAttribute("src") || "" : "";
     const thumbnailCandidate = /^https?:\/\//i.test(previewSrc)
       ? previewSrc
-      : typeof selectedThumbnail === "string"
+      : !audioFile && typeof selectedThumbnail === "string"
         ? selectedThumbnail
         : "";
     const selectedTitle =
-      typeof selectedResultTitle === "string" ? selectedResultTitle.trim() : "";
+      !audioFile && typeof selectedResultTitle === "string" ? selectedResultTitle.trim() : "";
     const selectedArtist =
-      typeof selectedResultArtist === "string" ? selectedResultArtist.trim() : "";
+      !audioFile && typeof selectedResultArtist === "string" ? selectedResultArtist.trim() : "";
     const localTitle = audioFile ? audioFile.name.replace(/\.[^.]+$/, "") : "";
     document.dispatchEvent(
       new CustomEvent("mozaical:download", {

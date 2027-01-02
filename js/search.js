@@ -1,5 +1,9 @@
 // YouTube / Spotify (iTunes-backed) search, pagination, and fallback cover preview
 const searchInput = document.getElementById("yt-search-input");
+const searchHistoryList = document.getElementById("search-history-list");
+const searchInputWrap = searchInput && typeof searchInput.closest === "function"
+  ? searchInput.closest(".search-input-wrap")
+  : null;
 const searchBtn = document.getElementById("search-btn");
 const searchStatus = document.getElementById("search-status");
 const searchResults = document.getElementById("search-results");
@@ -23,6 +27,112 @@ const barTrack = document.getElementById("bar-track");
 const barCover = document.getElementById("bar-cover");
 const barTitle = document.getElementById("bar-title");
 const barArtist = document.getElementById("bar-artist");
+const audioFileInput = document.getElementById("audio-file");
+const audioFilenameEl = document.getElementById("audio-filename");
+
+const SEARCH_HISTORY_KEY = "mozaical.searchHistory.v1";
+const MAX_SEARCH_HISTORY = 10;
+
+let searchHistory = loadSearchHistory();
+
+function loadSearchHistory() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(SEARCH_HISTORY_KEY) || "[]");
+    if (!Array.isArray(parsed)) return [];
+    const seen = new Set();
+    const clean = [];
+    for (const item of parsed) {
+      if (typeof item !== "string") continue;
+      const trimmed = item.trim().slice(0, 200);
+      const key = trimmed.toLowerCase();
+      if (!trimmed || seen.has(key)) continue;
+      seen.add(key);
+      clean.push(trimmed);
+      if (clean.length >= MAX_SEARCH_HISTORY) break;
+    }
+    return clean;
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveSearchHistory() {
+  try {
+    localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(searchHistory));
+  } catch (_) {}
+}
+
+function addSearchHistory(query) {
+  const trimmed = String(query || "").trim().slice(0, 200);
+  if (!trimmed) return;
+  const key = trimmed.toLowerCase();
+  searchHistory = [
+    trimmed,
+    ...searchHistory.filter((item) => item.toLowerCase() !== key),
+  ].slice(0, MAX_SEARCH_HISTORY);
+  saveSearchHistory();
+}
+
+function removeSearchHistory(query) {
+  const key = String(query || "").toLowerCase();
+  searchHistory = searchHistory.filter((item) => item.toLowerCase() !== key);
+  saveSearchHistory();
+  renderSearchHistory(true);
+}
+
+function hideSearchHistory() {
+  if (!searchHistoryList) return;
+  searchHistoryList.hidden = true;
+}
+
+function renderSearchHistory(show = false) {
+  if (!searchHistoryList) return;
+  const filter = searchInput.value.trim().toLowerCase();
+  const matches = filter
+    ? searchHistory.filter((item) => item.toLowerCase().includes(filter))
+    : searchHistory;
+
+  if (typeof searchHistoryList.replaceChildren === "function") {
+    searchHistoryList.replaceChildren();
+  }
+  if (!show || !matches.length) {
+    searchHistoryList.hidden = true;
+    return;
+  }
+
+  for (const query of matches) {
+    const li = document.createElement("li");
+    li.className = "search-history-item";
+
+    const selectBtn = document.createElement("button");
+    selectBtn.type = "button";
+    selectBtn.className = "search-history-query";
+    selectBtn.textContent = query;
+    selectBtn.addEventListener("click", () => {
+      searchInput.value = query;
+      hideSearchHistory();
+      runSearch(1, false);
+    });
+
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "search-history-remove";
+    removeBtn.setAttribute("aria-label", `Remove ${query} from search history`);
+    removeBtn.title = "Remove from history";
+    removeBtn.textContent = "×";
+    removeBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      removeSearchHistory(query);
+      if (typeof searchInput.focus === "function") searchInput.focus();
+    });
+
+    li.appendChild(selectBtn);
+    li.appendChild(removeBtn);
+    searchHistoryList.appendChild(li);
+  }
+
+  searchHistoryList.hidden = false;
+}
 
 let selectedResultUrl = "";
 let selectedResultTitle = "";
@@ -60,10 +170,10 @@ function syncFallbackCoverPreview() {
     return;
   }
   if (selectedThumbnail && !hasCustomAlbum()) {
-    const label = selectedSource === "itunes" ? "spotify album cover" : "youtube thumbnail";
+    const label = selectedSource === "itunes" ? "Spotify album cover" : "YouTube thumbnail";
     coverPreview.src = selectedThumbnail;
     coverPreview.hidden = false;
-    coverStatus.textContent = `using ${label} as cover (upload or paste an image to override).`;
+    coverStatus.textContent = `Using ${label} as cover (upload or paste an image to override).`;
     coverStatus.hidden = false;
   } else {
     coverPreview.hidden = true;
@@ -81,8 +191,10 @@ function setBarEmpty(empty) {
 }
 
 function syncActionBar() {
-  barTitle.textContent = songTitleInput.value.trim() || selectedResultTitle || "No track selected";
-  barArtist.textContent = artistNameInput.value.trim() || selectedResultArtist || "Search a track or upload audio";
+  const localFile = audioFileInput && audioFileInput.files[0];
+  const localTitle = localFile ? localFile.name.replace(/\.[^.]+$/, "") : "";
+  barTitle.textContent = songTitleInput.value.trim() || selectedResultTitle || localTitle || "No track selected";
+  barArtist.textContent = artistNameInput.value.trim() || selectedResultArtist || (localFile ? "Local upload" : "Search a track or upload audio");
 
   const previewSrc = (!coverPreview.hidden && coverPreview.getAttribute("src")) || "";
   const coverSrc = previewSrc || (isHttpUrl(selectedThumbnail) ? selectedThumbnail : "");
@@ -107,15 +219,47 @@ barCover.addEventListener("load", () => {
   failedCoverSrc = "";
 });
 
+function clearSearchSelection() {
+  const prevTitle = selectedResultTitle;
+  const prevArtist = selectedResultArtist;
+  selectedResultUrl = "";
+  selectedResultTitle = "";
+  selectedResultArtist = "";
+  selectedThumbnail = "";
+  selectedSource = "";
+  musicLinkInput.value = "";
+  albumNameInput.value = "";
+  if (prevTitle && songTitleInput.value.trim() === prevTitle) {
+    songTitleInput.value = "";
+  }
+  if (prevArtist && artistNameInput.value.trim() === prevArtist) {
+    artistNameInput.value = "";
+  }
+  searchResults.querySelectorAll("button.search-result-item.selected").forEach((btn) => {
+    btn.classList.remove("selected");
+    btn.setAttribute("aria-pressed", "false");
+  });
+  syncFallbackCoverPreview();
+  syncActionBar();
+}
+
 onCustomArtChange = () => {
   syncFallbackCoverPreview();
   syncActionBar();
 };
 
+onLocalAudioChange = (file) => {
+  if (file) {
+    clearSearchSelection();
+  } else {
+    syncActionBar();
+  }
+};
+
 sourceRadios.forEach((radio) => {
   radio.addEventListener("change", () => {
-    const label = getSearchSource() === "itunes" ? "spotify" : "youtube";
-    searchInput.placeholder = `search ${label} song or artist...`;
+    const label = getSearchSource() === "itunes" ? "Spotify" : "YouTube";
+    searchInput.placeholder = `Search ${label} song or artist...`;
   });
 });
 
@@ -132,6 +276,12 @@ function setSearchStatus(msg) {
 }
 
 function selectSearchResult(item, clickedBtn) {
+  if (audioFileInput && audioFileInput.value !== "") {
+    audioFileInput.value = "";
+  }
+  if (audioFilenameEl) {
+    audioFilenameEl.textContent = "No file selected";
+  }
   selectedResultUrl = item.url;
   selectedResultTitle = item.title || item.raw_title || "";
   selectedResultArtist = item.artist || item.channel || "";
@@ -154,14 +304,14 @@ function selectSearchResult(item, clickedBtn) {
 function renderSearchResults(results, source, page, hasMore) {
   searchResults.replaceChildren();
   searchEmpty.hidden = true;
-  const label = source === "itunes" ? "spotify" : "youtube";
+  const label = source === "itunes" ? "Spotify" : "YouTube";
   if (!results.length) {
     searchResults.hidden = true;
     searchPagination.hidden = page <= 1;
-    searchPageInfo.textContent = `page ${page}`;
+    searchPageInfo.textContent = `Page ${page}`;
     searchPrevBtn.disabled = page <= 1;
     searchNextBtn.disabled = true;
-    setSearchStatus(page > 1 ? `no more ${label} results on page ${page}.` : `no ${label} results found.`);
+    setSearchStatus(page > 1 ? `No more ${label} results on page ${page}.` : `No ${label} results found.`);
     return;
   }
 
@@ -185,7 +335,7 @@ function renderSearchResults(results, source, page, hasMore) {
     meta.className = "search-result-meta";
 
     const title = document.createElement("strong");
-    title.textContent = item.title || item.raw_title || "untitled";
+    title.textContent = item.title || item.raw_title || "Untitled";
     meta.appendChild(title);
 
     const subParts = [];
@@ -207,18 +357,18 @@ function renderSearchResults(results, source, page, hasMore) {
 
   searchResults.hidden = false;
   searchPagination.hidden = false;
-  searchPageInfo.textContent = `page ${page}`;
+  searchPageInfo.textContent = `Page ${page}`;
   searchPrevBtn.disabled = page <= 1;
   searchNextBtn.disabled = !hasMore;
-  setSearchStatus(`page ${page}: showing ${results.length} ${label} results. click one to fill link, title, artist, and cover.`);
+  setSearchStatus(`Page ${page}: showing ${results.length} ${label} results. Click one to fill link, title, artist, and cover.`);
 }
 
 async function runSearch(page = 1, useActiveSearch = false) {
   const query = useActiveSearch ? currentSearchQuery : searchInput.value.trim();
   const source = useActiveSearch ? currentSearchSource : getSearchSource();
-  const label = source === "itunes" ? "spotify" : "youtube";
+  const label = source === "itunes" ? "Spotify" : "YouTube";
   if (!query) {
-    setSearchStatus("enter a song name or artist to search.");
+    setSearchStatus("Enter a song name or artist to search.");
     searchResults.hidden = true;
     searchPagination.hidden = true;
     return;
@@ -229,7 +379,7 @@ async function runSearch(page = 1, useActiveSearch = false) {
   searchBtn.disabled = true;
   searchPrevBtn.disabled = true;
   searchNextBtn.disabled = true;
-  setSearchStatus(`searching ${label} (page ${targetPage})...`);
+  setSearchStatus(`Searching ${label} (page ${targetPage})...`);
   searchResults.hidden = true;
 
   try {
@@ -239,12 +389,15 @@ async function runSearch(page = 1, useActiveSearch = false) {
     const data = await res.json().catch(() => ({}));
     if (reqId !== searchRequestSeq) return;
     if (!res.ok) {
-      throw new Error(data.detail || "search failed.");
+      throw new Error(data.detail || "Search failed.");
     }
     currentSearchQuery = query;
     currentSearchSource = source;
     currentSearchPage = Number(data.page) || targetPage;
     currentHasMore = Boolean(data.has_more);
+    if (!useActiveSearch) {
+      addSearchHistory(query);
+    }
     renderSearchResults(
       Array.isArray(data.results) ? data.results : [],
       source,
@@ -255,7 +408,7 @@ async function runSearch(page = 1, useActiveSearch = false) {
     if (reqId !== searchRequestSeq) return;
     searchPrevBtn.disabled = currentSearchPage <= 1;
     searchNextBtn.disabled = !currentHasMore;
-    setSearchStatus(`search error: ${error.message}`);
+    setSearchStatus(`Search error: ${error.message}`);
   } finally {
     if (reqId === searchRequestSeq) {
       searchBtn.disabled = false;
@@ -263,16 +416,53 @@ async function runSearch(page = 1, useActiveSearch = false) {
   }
 }
 
-searchBtn.addEventListener("click", () => runSearch(1, false));
+searchBtn.addEventListener("click", () => {
+  hideSearchHistory();
+  runSearch(1, false);
+});
 searchPrevBtn.addEventListener("click", () => {
   if (currentSearchPage > 1) runSearch(currentSearchPage - 1, true);
 });
 searchNextBtn.addEventListener("click", () => runSearch(currentSearchPage + 1, true));
+searchInput.addEventListener("focus", () => renderSearchHistory(true));
+searchInput.addEventListener("click", () => renderSearchHistory(true));
+searchInput.addEventListener("input", () => renderSearchHistory(true));
 searchInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") {
     e.preventDefault();
+    hideSearchHistory();
     runSearch(1, false);
+  } else if (e.key === "Escape") {
+    hideSearchHistory();
   }
 });
+if (searchHistoryList) {
+  searchHistoryList.addEventListener("mousedown", (e) => {
+    e.preventDefault();
+  });
+}
+if (searchInputWrap) {
+  searchInputWrap.addEventListener("focusout", (e) => {
+    if (!searchInputWrap.contains(e.relatedTarget)) {
+      hideSearchHistory();
+    }
+  });
+}
+if (typeof document.addEventListener === "function") {
+  document.addEventListener("click", (e) => {
+    if (searchInputWrap && !searchInputWrap.contains(e.target)) {
+      hideSearchHistory();
+    }
+  });
+}
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+  window.addEventListener("storage", (e) => {
+    if (e.key !== SEARCH_HISTORY_KEY) return;
+    searchHistory = loadSearchHistory();
+    if (searchHistoryList && !searchHistoryList.hidden) {
+      renderSearchHistory(true);
+    }
+  });
+}
 songTitleInput.addEventListener("input", syncActionBar);
 artistNameInput.addEventListener("input", syncActionBar);

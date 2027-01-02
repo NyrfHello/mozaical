@@ -1,5 +1,6 @@
 // Setup drag & drop, clipboard paste, URL previews, and local audio filename display
 let onCustomArtChange = () => {};
+let onLocalAudioChange = () => {};
 
 function setupImageZone(dropZoneId, fileInputId, urlInputId, previewId) {
   const dropZone = document.getElementById(dropZoneId);
@@ -93,9 +94,9 @@ const audioInput = document.getElementById("audio-file");
 const audioFilename = document.getElementById("audio-filename");
 
 audioInput.addEventListener("change", () => {
-  audioFilename.textContent = audioInput.files[0]
-    ? audioInput.files[0].name
-    : "No file selected";
+  const file = audioInput.files[0];
+  audioFilename.textContent = file ? file.name : "No file selected";
+  onLocalAudioChange(file || null);
 });
 
 async function tryFetchImageInBrowser(url, filename) {
