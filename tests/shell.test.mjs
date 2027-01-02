@@ -90,3 +90,12 @@ test("style.css keeps focus visible and flat surfaces", () => {
 test("style.css respects reduced motion", () => {
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
 });
+
+test("style.css adds mobile drawer and compact breakpoints", () => {
+  assert.match(css, /@media\s*\(max-width:\s*900px\)/);
+  assert.match(css, /@media\s*\(max-width:\s*720px\)/);
+  assert.match(css, /\.app-shell\.sidebar-open/);
+  assert.match(css, /\.sidebar-backdrop/);
+  assert.match(css, /translateX\(-100%\)/);
+  assert.match(css, /translateX\(0/);
+});
