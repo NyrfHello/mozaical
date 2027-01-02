@@ -59,3 +59,34 @@ test("old placeholder copy removed", () => {
   assert.doesNotMatch(html, /yo please i need frontend help/);
   assert.doesNotMatch(html, /ambient-bg|glass-container/);
 });
+
+const css = readFileSync(new URL("../style.css", import.meta.url), "utf8");
+
+test("style.css defines the Stay design tokens", () => {
+  const tokens = {
+    "--bg": "#000",
+    "--panel": "#121212",
+    "--surface": "#1f1f1f",
+    "--hover": "#2a2a2a",
+    "--ink": "#fff",
+    "--ink-2": "#b3b3b3",
+    "--ink-3": "#a7a7a7",
+    "--accent": "#1ed760",
+    "--radius": "8px",
+    "--sidebar-w": "300px",
+    "--action-h": "84px",
+  };
+  for (const [name, value] of Object.entries(tokens)) {
+    assert.match(css, new RegExp(`${name}:\\s*${value}\\b`, "i"), `missing ${name}: ${value}`);
+  }
+});
+
+test("style.css keeps focus visible and flat surfaces", () => {
+  assert.match(css, /:focus-visible/);
+  assert.match(css, /outline:\s*2px solid var\(--accent\)/);
+  assert.doesNotMatch(css, /linear-gradient|radial-gradient|backdrop-filter/);
+});
+
+test("style.css respects reduced motion", () => {
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+});
