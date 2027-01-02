@@ -86,7 +86,7 @@ test("style.css defines the Stay design tokens", () => {
     "--ink": "#fff",
     "--ink-2": "#b3b3b3",
     "--ink-3": "#a7a7a7",
-    "--accent": "#fff",
+    "--accent": "#ff4d2e",
     "--radius": "8px",
     "--sidebar-w": "300px",
     "--sidebar-collapsed-w": "72px",
@@ -180,6 +180,68 @@ test("history.js persists and renders download history safely", () => {
   assert.match(historyJs, /history-empty/);
   assert.match(historyJs, /history-clear/);
   assert.match(historyJs, /MAX_ENTRIES/);
+  assert.match(historyJs, /DEFAULT_VISIBLE/);
+  assert.match(historyJs, /history-more/);
+  assert.match(historyJs, /history-remove-btn/);
   assert.match(historyJs, /textContent/);
   assert.doesNotMatch(historyJs, /innerHTML/);
+});
+
+const imageZonesJs = readFileSync(new URL("../js/image-zones.js", import.meta.url), "utf8");
+
+test("local audio upload clears stale search selection", () => {
+  assert.match(imageZonesJs, /let\s+onLocalAudioChange\s*=/);
+  assert.match(imageZonesJs, /onLocalAudioChange\s*\(/);
+  assert.match(searchJs, /function\s+clearSearchSelection\s*\(/);
+  assert.match(searchJs, /onLocalAudioChange\s*=/);
+  assert.match(convertJs, /formData\.append\(\s*["']link["']\s*,\s*audioFile\s*\?\s*["']["']\s*:\s*link\s*\)/);
+  assert.match(convertJs, /if\s*\(\s*!audioFile\s*&&\s*albumName\s*\)/);
+  assert.match(convertJs, /if\s*\(\s*!audioFile\s*&&\s*selectedSource\s*===\s*["']itunes["']/);
+  const selectBody = searchJs.slice(searchJs.indexOf("function selectSearchResult"), searchJs.indexOf("function renderSearchResults"));
+  assert.match(selectBody, /audioFileInput\.value\s*=\s*["']["']/);
+  assert.match(selectBody, /No file selected/);
+});
+
+test("search history dropdown is wired safely under the search bar", () => {
+  assert.match(html, /id="search-history-list"/);
+  assert.match(html, /class="search-input-wrap"/);
+  assert.match(css, /\.search-history-dropdown/);
+  assert.match(css, /\.search-history-remove/);
+  assert.match(searchJs, /mozaical\.searchHistory\.v1/);
+  assert.match(searchJs, /localStorage/);
+  assert.match(searchJs, /addSearchHistory/);
+  assert.match(searchJs, /removeSearchHistory/);
+  assert.match(searchJs, /textContent/);
+  assert.doesNotMatch(searchJs, /innerHTML/);
+});
+
+const lightCss = readFileSync(new URL("../style-light.css", import.meta.url), "utf8");
+
+test("style-light.css defines light theme overrides without gradients", () => {
+  assert.match(lightCss, /color-scheme:\s*light/);
+  assert.match(lightCss, /--accent:\s*#d9381e\b/i);
+  for (const token of ["--bg", "--panel", "--surface", "--hover", "--ink", "--ink-2", "--ink-3", "--accent", "--accent-ink", "--accent-hover", "--backdrop"]) {
+    assert.match(lightCss, new RegExp(`${token}:`), `missing ${token} in style-light.css`);
+  }
+  assert.doesNotMatch(lightCss, /linear-gradient|radial-gradient|backdrop-filter/);
+});
+
+test("dark/light theme toggle is wired to style-light.css and localStorage", () => {
+  assert.match(html, /id="theme-light"[^>]*href="style-light\.css/);
+  assert.match(html, /id="theme-toggle"/);
+  assert.match(html, /mozaical\.theme/);
+  assert.match(css, /\.icon-btn\.theme-toggle/);
+  assert.match(shellJs, /mozaical\.theme/);
+  assert.match(shellJs, /theme-toggle/);
+  assert.match(shellJs, /theme-light/);
+  assert.match(shellJs, /aria-pressed/);
+});
+
+test("mozaical logo and favicon SVGs are wired", () => {
+  assert.match(html, /rel="icon"[^>]*href="favicon\.svg/);
+  assert.match(html, /class="brand-logo"/);
+  const favicon = readFileSync(new URL("../favicon.svg", import.meta.url), "utf8");
+  const logo = readFileSync(new URL("../logo.svg", import.meta.url), "utf8");
+  assert.match(favicon, /<svg[^>]*viewBox="0 0 32 32"/);
+  assert.match(logo, /<svg[^>]*viewBox="0 0 32 32"/);
 });

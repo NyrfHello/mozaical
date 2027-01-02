@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   --bg: #000;
   --panel: #121212;
   --surface: #1f1f1f;
@@ -6,7 +7,10 @@
   --ink: #fff;
   --ink-2: #b3b3b3;
   --ink-3: #a7a7a7;
-  --accent: #fff;
+  --accent: #ff4d2e;
+  --accent-ink: #000;
+  --accent-hover: #ff664b;
+  --backdrop: rgba(0, 0, 0, 0.6);
   --radius: 8px;
   --sidebar-w: 300px;
   --sidebar-collapsed-w: 72px;
@@ -82,9 +86,15 @@ summary {
   height: calc(100vh - var(--action-h) - 24px);
   max-height: calc(100vh - var(--action-h) - 24px);
   overflow-y: auto;
+  scrollbar-width: none;
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.sidebar::-webkit-scrollbar,
+.search-history-dropdown::-webkit-scrollbar {
+  display: none;
 }
 
 .main-column {
@@ -108,6 +118,24 @@ summary {
   background: var(--panel);
 }
 
+.brand-id {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-logo {
+  flex: none;
+  display: block;
+  width: 38px;
+  height: 38px;
+  padding: 5px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: var(--radius);
+}
+
 .brand-copy {
   min-width: 0;
 }
@@ -129,6 +157,24 @@ summary {
   display: inline-flex;
   width: 36px;
   height: 36px;
+}
+
+.icon-btn.theme-toggle {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+}
+
+.theme-toggle .icon-moon {
+  display: none;
+}
+
+.theme-toggle.is-light .icon-sun {
+  display: none;
+}
+
+.theme-toggle.is-light .icon-moon {
+  display: block;
 }
 
 .sidebar-rail {
@@ -283,8 +329,14 @@ summary {
   min-width: 0;
 }
 
-.search-row input[type="text"] {
+.search-input-wrap {
+  position: relative;
   flex: 1 1 auto;
+  min-width: 0;
+}
+
+.search-row input[type="text"] {
+  width: 100%;
   min-width: 0;
   height: 44px;
   background: var(--surface);
@@ -293,6 +345,72 @@ summary {
   color: var(--ink);
   padding: 0 20px;
   font-size: 14px;
+}
+
+.search-history-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 25;
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--hover);
+  border-radius: var(--radius);
+  max-height: 260px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.search-history-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 6px;
+}
+
+.search-history-item:hover,
+.search-history-item:focus-within {
+  background: var(--hover);
+}
+
+.search-history-query {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: var(--ink);
+  text-align: left;
+  padding: 8px 10px;
+  font-size: 13px;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-history-remove {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.search-history-remove:hover {
+  background: var(--surface);
+  color: var(--ink);
 }
 
 .search-row input[type="text"]::placeholder {
@@ -604,7 +722,7 @@ summary {
   height: 44px;
   padding: 0 22px;
   background: var(--accent);
-  color: #000;
+  color: var(--accent-ink);
   border: none;
   border-radius: 999px;
   font-size: 14px;
@@ -614,7 +732,7 @@ summary {
 }
 
 .primary-btn:hover {
-  background: #e6e6e6;
+  background: var(--accent-hover);
 }
 
 .primary-btn:disabled {
@@ -664,6 +782,45 @@ summary {
 .history-clear-btn:hover {
   background: var(--surface);
   border-color: var(--hover);
+  color: var(--ink);
+}
+
+.history-more-btn {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--surface);
+  border-radius: var(--radius);
+  color: var(--ink-2);
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.history-more-btn:hover {
+  background: var(--surface);
+  border-color: var(--hover);
+  color: var(--ink);
+}
+
+.history-remove-btn {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.history-remove-btn:hover {
+  background: var(--hover);
   color: var(--ink);
 }
 
@@ -782,6 +939,7 @@ summary {
     justify-content: center;
   }
 
+  .app-shell.sidebar-collapsed .brand-id,
   .app-shell.sidebar-collapsed .brand-copy,
   .app-shell.sidebar-collapsed .optional-options,
   .app-shell.sidebar-collapsed .download-history {
@@ -846,7 +1004,7 @@ summary {
     height: 100%;
     border: 0;
     padding: 0;
-    background: rgba(0, 0, 0, 0.6);
+    background: var(--backdrop);
     cursor: pointer;
   }
 

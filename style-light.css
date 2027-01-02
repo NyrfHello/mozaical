@@ -1,0 +1,24 @@
+/* Light theme overrides — link this file after style.css:
+   <link rel="stylesheet" href="style-light.css" /> */
+:root {
+  color-scheme: light;
+  --bg: #f0f0f0;
+  --panel: #ffffff;
+  --surface: #f2f2f2;
+  --hover: #e5e5e5;
+  --ink: #111111;
+  --ink-2: #555555;
+  --ink-3: #666666;
+  --accent: #d9381e;
+  --accent-ink: #ffffff;
+  --accent-hover: #be2f18;
+  --backdrop: rgba(0, 0, 0, 0.35);
+}
+
+.topbar,
+.action-bar,
+.download-history,
+.history-clear-btn,
+.history-more-btn {
+  border-color: var(--hover);
+}

@@ -10,6 +10,46 @@
   const metadataOptions = document.getElementById("metadata-options");
   const historySection = document.getElementById("history-section");
   const searchResults = document.getElementById("search-results");
+  const themeToggle = document.getElementById("theme-toggle");
+  const lightThemeLink = document.getElementById("theme-light");
+  const THEME_KEY = "mozaical.theme";
+
+  function setTheme(theme, persist = true) {
+    const isLight = theme === "light";
+    if (lightThemeLink) {
+      lightThemeLink.media = isLight ? "all" : "not all";
+    }
+    if (themeToggle) {
+      const label = isLight ? "Switch to dark mode" : "Switch to light mode";
+      themeToggle.setAttribute("aria-pressed", isLight ? "true" : "false");
+      themeToggle.setAttribute("aria-label", label);
+      themeToggle.title = label;
+      themeToggle.classList.toggle("is-light", isLight);
+    }
+    if (persist) {
+      try {
+        localStorage.setItem(THEME_KEY, isLight ? "light" : "dark");
+      } catch (_) {}
+    }
+  }
+
+  if (themeToggle && lightThemeLink) {
+    let storedTheme = "";
+    try {
+      storedTheme = localStorage.getItem(THEME_KEY) || "";
+    } catch (_) {}
+    setTheme(storedTheme === "light" ? "light" : "dark", false);
+
+    themeToggle.addEventListener("click", () => {
+      setTheme(lightThemeLink.media === "all" ? "dark" : "light");
+    });
+
+    window.addEventListener("storage", (e) => {
+      if (e.key !== THEME_KEY) return;
+      setTheme(e.newValue === "light" ? "light" : "dark", false);
+    });
+  }
+
   if (!form || !toggle || !sidebar || !backdrop) return;
 
   const COLLAPSE_KEY = "mozaical.sidebarCollapsed";
