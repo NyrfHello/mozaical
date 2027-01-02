@@ -99,3 +99,26 @@ test("style.css adds mobile drawer and compact breakpoints", () => {
   assert.match(css, /translateX\(-100%\)/);
   assert.match(css, /translateX\(0/);
 });
+
+const searchJs = readFileSync(new URL("../js/search.js", import.meta.url), "utf8");
+const shellJs = readFileSync(new URL("../js/shell.js", import.meta.url), "utf8");
+
+test("search.js syncs the action bar with selection and typed metadata", () => {
+  for (const id of ["bar-title", "bar-artist", "bar-cover", "search-empty"]) {
+    assert.ok(searchJs.includes(id), `search.js must reference #${id}`);
+  }
+  assert.match(searchJs, /function\s+syncActionBar\s*\(/);
+  const selectBody = searchJs.slice(searchJs.indexOf("function selectSearchResult"), searchJs.indexOf("function renderSearchResults"));
+  assert.match(selectBody, /syncActionBar\s*\(/);
+  assert.match(searchJs, /songTitleInput\.addEventListener\(\s*["']input["']/);
+  assert.match(searchJs, /artistNameInput\.addEventListener\(\s*["']input["']/);
+  assert.match(searchJs, /searchEmpty\.hidden\s*=/);
+});
+
+test("shell.js wires the mobile sidebar drawer", () => {
+  assert.match(shellJs, /sidebar-open/);
+  assert.match(shellJs, /aria-expanded/);
+  assert.match(shellJs, /Escape/);
+  assert.match(shellJs, /sidebar-backdrop/);
+  assert.match(shellJs, /sidebar-toggle/);
+});

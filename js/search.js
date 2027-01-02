@@ -18,8 +18,15 @@ const albumUrlInput = document.getElementById("album-url");
 const albumFileInput = document.getElementById("album-file");
 const coverPreview = document.getElementById("cover-preview");
 const coverStatus = document.getElementById("cover-status");
+const searchEmpty = document.getElementById("search-empty");
+const barTrack = document.getElementById("bar-track");
+const barCover = document.getElementById("bar-cover");
+const barTitle = document.getElementById("bar-title");
+const barArtist = document.getElementById("bar-artist");
 
 let selectedResultUrl = "";
+let selectedResultTitle = "";
+let selectedResultArtist = "";
 let selectedThumbnail = "";
 let selectedSource = "";
 let searchRequestSeq = 0;
@@ -64,7 +71,38 @@ function syncFallbackCoverPreview() {
   }
 }
 
-onCustomArtChange = syncFallbackCoverPreview;
+function setBarEmpty(empty) {
+  barTrack.classList.toggle("is-empty", empty);
+  if (empty) {
+    barCover.hidden = true;
+    barCover.removeAttribute("src");
+  }
+}
+
+function syncActionBar() {
+  barTitle.textContent = songTitleInput.value.trim() || selectedResultTitle || "No track selected";
+  barArtist.textContent = artistNameInput.value.trim() || selectedResultArtist || "Search a track or upload audio";
+
+  const previewSrc = (!coverPreview.hidden && coverPreview.getAttribute("src")) || "";
+  const coverSrc = previewSrc || (isHttpUrl(selectedThumbnail) ? selectedThumbnail : "");
+  if (!coverSrc) {
+    setBarEmpty(true);
+    return;
+  }
+
+  barTrack.classList.remove("is-empty");
+  barCover.hidden = false;
+  if (barCover.getAttribute("src") !== coverSrc) {
+    barCover.src = coverSrc;
+  }
+}
+
+barCover.addEventListener("error", () => setBarEmpty(true));
+
+onCustomArtChange = () => {
+  syncFallbackCoverPreview();
+  syncActionBar();
+};
 
 sourceRadios.forEach((radio) => {
   radio.addEventListener("change", () => {
@@ -77,14 +115,18 @@ function setSearchStatus(msg) {
   if (!msg) {
     searchStatus.hidden = true;
     searchStatus.textContent = "";
+    searchEmpty.hidden = !searchResults.hidden;
     return;
   }
   searchStatus.textContent = msg;
   searchStatus.hidden = false;
+  searchEmpty.hidden = true;
 }
 
 function selectSearchResult(item, clickedBtn) {
   selectedResultUrl = item.url;
+  selectedResultTitle = item.title || item.raw_title || "";
+  selectedResultArtist = item.artist || item.channel || "";
   selectedThumbnail = isHttpUrl(item.thumbnail) ? item.thumbnail : "";
   selectedSource = item.source || getSearchSource();
   musicLinkInput.value = item.url;
@@ -92,6 +134,7 @@ function selectSearchResult(item, clickedBtn) {
   artistNameInput.value = item.artist || "";
   albumNameInput.value = item.album || "";
   syncFallbackCoverPreview();
+  syncActionBar();
 
   searchResults.querySelectorAll("button.search-result-item").forEach((btn) => {
     const active = btn === clickedBtn;
@@ -102,6 +145,7 @@ function selectSearchResult(item, clickedBtn) {
 
 function renderSearchResults(results, source, page, hasMore) {
   searchResults.replaceChildren();
+  searchEmpty.hidden = true;
   const label = source === "itunes" ? "spotify" : "youtube";
   if (!results.length) {
     searchResults.hidden = true;
@@ -222,3 +266,5 @@ searchInput.addEventListener("keydown", (e) => {
     runSearch(1, false);
   }
 });
+songTitleInput.addEventListener("input", syncActionBar);
+artistNameInput.addEventListener("input", syncActionBar);
