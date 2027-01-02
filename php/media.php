@@ -230,37 +230,48 @@ function prepareArtwork($jobDir, $name, $fileKey, $url) {
     return normalizeImageToPng($rawPath, $cleanPath, $name, false);
 }
 
-function buildFfmpegCommand($rawAudioPath, $primaryArt, $format, $titleFinal, $artistFinal, $albumFinal, $outputPath) {
+function buildFfmpegCommand($rawAudioPath, $primaryArt, $format, $titleFinal, $artistFinal, $albumFinal, $outputPath, $yearFinal = '', $genreFinal = '') {
+    $extraMeta = '';
+    if ($yearFinal !== '') {
+        $extraMeta .= ' -metadata date=' . escapeshellarg($yearFinal);
+    }
+    if ($genreFinal !== '') {
+        $extraMeta .= ' -metadata genre=' . escapeshellarg($genreFinal);
+    }
+
     if ($primaryArt) {
         logTerm("Converting to .$format WITH custom metadata & cover art...");
         if ($format === 'flac') {
             return sprintf(
-                'ffmpeg -y -protocol_whitelist file,pipe -i %s -protocol_whitelist file,pipe -i %s -map_metadata -1 -map 0:a:0 -map 1:v:0 -c:a flac -c:v copy -disposition:v:0 attached_pic -metadata:s:v:0 title="Album cover" -metadata:s:v:0 comment="Cover (front)" -metadata title=%s -metadata artist=%s -metadata album=%s %s 2>&1',
+                'ffmpeg -y -protocol_whitelist file,pipe -i %s -protocol_whitelist file,pipe -i %s -map_metadata -1 -map 0:a:0 -map 1:v:0 -c:a flac -c:v copy -disposition:v:0 attached_pic -metadata:s:v:0 title="Album cover" -metadata:s:v:0 comment="Cover (front)" -metadata title=%s -metadata artist=%s -metadata album=%s%s %s 2>&1',
                 escapeshellarg($rawAudioPath),
                 escapeshellarg($primaryArt),
                 escapeshellarg($titleFinal),
                 escapeshellarg($artistFinal),
                 escapeshellarg($albumFinal),
+                $extraMeta,
                 escapeshellarg($outputPath)
             );
         } elseif ($format === 'm4a') {
             return sprintf(
-                'ffmpeg -y -protocol_whitelist file,pipe -i %s -protocol_whitelist file,pipe -i %s -map_metadata -1 -map 0:a:0 -map 1:v:0 -c:a aac -b:a 256k -c:v copy -disposition:v:0 attached_pic -metadata:s:v:0 title="Album cover" -metadata:s:v:0 comment="Cover (front)" -metadata title=%s -metadata artist=%s -metadata album=%s -movflags +faststart %s 2>&1',
+                'ffmpeg -y -protocol_whitelist file,pipe -i %s -protocol_whitelist file,pipe -i %s -map_metadata -1 -map 0:a:0 -map 1:v:0 -c:a aac -b:a 256k -c:v copy -disposition:v:0 attached_pic -metadata:s:v:0 title="Album cover" -metadata:s:v:0 comment="Cover (front)" -metadata title=%s -metadata artist=%s -metadata album=%s%s -movflags +faststart %s 2>&1',
                 escapeshellarg($rawAudioPath),
                 escapeshellarg($primaryArt),
                 escapeshellarg($titleFinal),
                 escapeshellarg($artistFinal),
                 escapeshellarg($albumFinal),
+                $extraMeta,
                 escapeshellarg($outputPath)
             );
         }
         return sprintf(
-            'ffmpeg -y -protocol_whitelist file,pipe -i %s -protocol_whitelist file,pipe -i %s -map_metadata -1 -map 0:a:0 -map 1:v:0 -c:a pcm_s16le -c:v copy -disposition:v:0 attached_pic -metadata:s:v:0 title="Album cover" -metadata:s:v:0 comment="Cover (front)" -metadata title=%s -metadata artist=%s -metadata album=%s -id3v2_version 3 -write_id3v2 1 %s 2>&1',
+            'ffmpeg -y -protocol_whitelist file,pipe -i %s -protocol_whitelist file,pipe -i %s -map_metadata -1 -map 0:a:0 -map 1:v:0 -c:a pcm_s16le -c:v copy -disposition:v:0 attached_pic -metadata:s:v:0 title="Album cover" -metadata:s:v:0 comment="Cover (front)" -metadata title=%s -metadata artist=%s -metadata album=%s%s -id3v2_version 3 -write_id3v2 1 %s 2>&1',
             escapeshellarg($rawAudioPath),
             escapeshellarg($primaryArt),
             escapeshellarg($titleFinal),
             escapeshellarg($artistFinal),
             escapeshellarg($albumFinal),
+            $extraMeta,
             escapeshellarg($outputPath)
         );
     }
@@ -274,12 +285,13 @@ function buildFfmpegCommand($rawAudioPath, $primaryArt, $format, $titleFinal, $a
         $audioCodec = '-vn -c:a aac -b:a 256k -movflags +faststart';
     }
     return sprintf(
-        'ffmpeg -y -protocol_whitelist file,pipe -i %s -map_metadata -1 %s -metadata title=%s -metadata artist=%s -metadata album=%s %s 2>&1',
+        'ffmpeg -y -protocol_whitelist file,pipe -i %s -map_metadata -1 %s -metadata title=%s -metadata artist=%s -metadata album=%s%s %s 2>&1',
         escapeshellarg($rawAudioPath),
         $audioCodec,
         escapeshellarg($titleFinal),
         escapeshellarg($artistFinal),
         escapeshellarg($albumFinal),
+        $extraMeta,
         escapeshellarg($outputPath)
     );
 }
