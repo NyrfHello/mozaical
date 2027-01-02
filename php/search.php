@@ -8,7 +8,7 @@ function itunesApiGet($url) {
         CURLOPT_MAXREDIRS      => 3,
         CURLOPT_TIMEOUT        => 15,
         CURLOPT_SSL_VERIFYPEER => true,
-        CURLOPT_USERAGENT      => 'LinkToMusic/1.0',
+        CURLOPT_USERAGENT      => 'mozaical/1.0',
     ]);
     $body = curl_exec($ch);
     $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);

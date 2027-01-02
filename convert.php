@@ -1,6 +1,5 @@
 <?php
 set_time_limit(300);
-header('Access-Control-Allow-Origin: *');
 
 require_once __DIR__ . '/php/common.php';
 require_once __DIR__ . '/php/metadata.php';
@@ -53,14 +52,25 @@ $hasCustomArt = (!empty($_FILES['cover_file']['tmp_name']) && $_FILES['cover_fil
 if (!empty($_FILES['audio_file']['tmp_name']) && $_FILES['audio_file']['error'] === UPLOAD_ERR_OK) {
     $origName      = $_FILES['audio_file']['name'];
     $detectedTitle = pathinfo($origName, PATHINFO_FILENAME);
-    $ext           = pathinfo($origName, PATHINFO_EXTENSION);
-    $rawAudioPath  = "$jobDir/source.$ext";
-    move_uploaded_file($_FILES['audio_file']['tmp_name'], $rawAudioPath);
+    $ext           = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+    $allowedExts   = ['wav', 'flac', 'm4a', 'mp3', 'ogg', 'opus', 'aac', 'webm', 'mp4', 'aiff', 'aif', 'wma'];
+    $safeExt       = in_array($ext, $allowedExts, true) ? $ext : 'audio';
+    $rawAudioPath  = "$jobDir/source.$safeExt";
+    if (!move_uploaded_file($_FILES['audio_file']['tmp_name'], $rawAudioPath)) {
+        cleanupDir($jobDir);
+        sendError('Failed to save uploaded audio file.', 500);
+    }
+    if (!isAllowedAudioContainer($rawAudioPath)) {
+        cleanupDir($jobDir);
+        sendError('Unsupported or invalid audio file.');
+    }
     logTerm("Loaded local audio: $origName");
 } elseif ($link !== '') {
-    if (!isHttpUrl($link)) {
+    $linkHost = strtolower(trim((string)(parse_url($link, PHP_URL_HOST) ?? ''), '[] .'));
+    $allowedLinkHosts = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be', 'music.apple.com'];
+    if (!isPublicHttpUrl($link) || !in_array($linkHost, $allowedLinkHosts, true)) {
         cleanupDir($jobDir);
-        sendError('Invalid input link. Provide an http:// or https:// URL.');
+        sendError('Invalid or disallowed input link. Provide a YouTube or Apple Music URL.');
     }
 
     $ytTarget = $link;
@@ -100,11 +110,11 @@ if (!empty($_FILES['audio_file']['tmp_name']) && $_FILES['audio_file']['error'] 
     }
 
     $outTmpl   = "$jobDir/source.%(ext)s";
-    $skipThumb = $hasCustomArt || ($fallbackCoverUrl !== '' && isHttpUrl($fallbackCoverUrl));
+    $skipThumb = $hasCustomArt || ($fallbackCoverUrl !== '' && isPublicHttpUrl($fallbackCoverUrl));
     $thumbFlag = $skipThumb ? '' : '--write-thumbnail ';
 
     $dlCmd = sprintf(
-        'yt-dlp --ignore-config --no-playlist --no-warnings --write-info-json %s-f "bestaudio/best" -o %s -- %s 2>&1',
+        'yt-dlp --ignore-config --no-playlist --no-warnings --use-extractors "youtube,youtube:search,YoutubeYtBe" --write-info-json %s-f "bestaudio/best" -o %s -- %s 2>&1',
         $thumbFlag,
         escapeshellarg($outTmpl),
         escapeshellarg($ytTarget)
@@ -162,7 +172,7 @@ if (!empty($_FILES['audio_file']['tmp_name']) && $_FILES['audio_file']['error'] 
 
 // Final metadata decisions (Prioritize user text inputs)
 $titleFinal  = ($customSong !== '') ? $customSong : $detectedTitle;
-$artistFinal = ($customArt !== '') ? $customArt : ($detectedArtist !== '' ? $detectedArtist : 'LinkToMusic');
+$artistFinal = ($customArt !== '') ? $customArt : ($detectedArtist !== '' ? $detectedArtist : 'mozaical');
 $albumFinal  = ($customAlbum !== '') ? $customAlbum : ($detectedAlbum !== '' ? $detectedAlbum : $titleFinal);
 
 // 2. Prepare Cover / Album / Fallback Artwork
@@ -179,7 +189,7 @@ if (!$albumRes['ok']) {
 }
 
 $primaryArt = $coverRes['path'] ?: $albumRes['path'];
-if (!$primaryArt && $fallbackCoverUrl !== '' && isHttpUrl($fallbackCoverUrl)) {
+if (!$primaryArt && $fallbackCoverUrl !== '' && isPublicHttpUrl($fallbackCoverUrl)) {
     logTerm("Downloading fallback cover image: $fallbackCoverUrl");
     $fbData = fetchUrlBytes($fallbackCoverUrl);
     if ($fbData !== false) {
@@ -216,13 +226,6 @@ exec($ffmpegCmd, $ffOutput, $ffReturn);
 if ($ffReturn !== 0 || !file_exists($outputPath)) {
     cleanupDir($jobDir);
     sendError("FFmpeg error: " . implode("\n", array_slice($ffOutput, -5)), 500);
-}
-
-// Automatically clear local VLC art cache on Linux
-$homeDir = getenv('HOME') ?: (posix_getpwuid(posix_geteuid())['dir'] ?? '');
-if ($homeDir && is_dir("$homeDir/.cache/vlc/art")) {
-    cleanupDir("$homeDir/.cache/vlc/art");
-    logTerm("Cleared local VLC art cache.");
 }
 
 logTerm("Success! Streaming $outputFilename to browser.");
