@@ -1,0 +1,61 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+
+test("legacy element IDs preserved for existing JS", () => {
+  const ids = [
+    "music-form", "yt-search-input", "search-btn", "src-youtube", "src-itunes",
+    "search-status", "search-results", "search-pagination", "search-prev-btn",
+    "search-page-info", "search-next-btn", "album-name", "music-link",
+    "song-title", "artist-name", "cover-url", "cover-file", "cover-drop",
+    "cover-preview", "cover-status", "album-url", "album-file", "album-drop",
+    "album-preview", "fmt-wav", "fmt-flac", "fmt-m4a", "audio-file",
+    "audio-filename", "process-btn",
+  ];
+  for (const id of ids) {
+    assert.match(html, new RegExp(`id="${id}"`), `missing id="${id}"`);
+  }
+});
+
+test("new shell element IDs exist", () => {
+  for (const id of ["sidebar-toggle", "bar-cover", "bar-title", "bar-artist", "search-empty"]) {
+    assert.match(html, new RegExp(`id="${id}"`), `missing id="${id}"`);
+  }
+});
+
+test("form wraps the shell and carries structural classes", () => {
+  assert.match(html, /<form[^>]*id="music-form"[^>]*class="[^"]*app-shell/);
+  for (const cls of ["sidebar", "topbar", "results-area", "action-bar", "empty-state", "bar-track"]) {
+    assert.match(html, new RegExp(`class="[^"]*\\b${cls}\\b`), `missing .${cls}`);
+  }
+  const formStart = html.indexOf('<form');
+  const formEnd = html.indexOf("</form>");
+  assert.ok(formStart !== -1 && formEnd > formStart, "form must exist and be closed");
+  const formHtml = html.slice(formStart, formEnd);
+  for (const id of ["yt-search-input", "song-title", "artist-name", "cover-url", "album-url", "fmt-wav", "audio-file", "process-btn"]) {
+    assert.match(formHtml, new RegExp(`id="${id}"`), `#${id} must be inside the form`);
+  }
+});
+
+test("form field names preserved", () => {
+  const names = [
+    "search_source", "song_title", "artist_name", "cover_url", "cover_file",
+    "album_url", "album_file", "format", "audio_file", "link", "album_name",
+  ];
+  for (const name of names) {
+    assert.match(html, new RegExp(`name="${name}"`), `missing name="${name}"`);
+  }
+});
+
+test("scripts are wired and shell.js is loaded", () => {
+  const order = ["js/image-zones.js", "js/search.js", "js/convert.js", "js/shell.js"].map((src) => html.indexOf(src));
+  for (const [i, idx] of order.entries()) assert.ok(idx !== -1, `missing script index ${i}`);
+  assert.ok(order[0] < order[1] && order[1] < order[2], "legacy script order must be image-zones, search, convert");
+});
+
+test("old placeholder copy removed", () => {
+  assert.doesNotMatch(html, /yo please i need frontend help/);
+  assert.doesNotMatch(html, /ambient-bg|glass-container/);
+});

@@ -7,145 +7,161 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="ambient-bg"></div>
+  <form id="music-form" class="app-shell">
+    <button type="button" class="sidebar-backdrop" id="sidebar-backdrop" aria-label="Close metadata panel" hidden></button>
 
-  <main class="glass-container">
-    <header class="app-header">
-      <h3>yo please i need frontend help</h3>
-      <h1>mozaical (indev) </h1>
-      
-      <p>find music at ease, attach custom artwork, and export high-res audio.</p>
-    </header>
-
-    <form id="music-form" class="form-grid">
-      <!-- 0. search youtube / spotify (backed by free itunes api) -->
-      <section class="field-group">
-        <label for="yt-search-input">search music</label>
-        <div class="segmented-control" role="radiogroup" aria-label="search source">
-          <input type="radio" name="search_source" id="src-youtube" value="youtube" checked />
-          <label for="src-youtube">youtube</label>
-
-          <input type="radio" name="search_source" id="src-itunes" value="itunes" />
-          <label for="src-itunes">spotify</label>
-        </div>
-        <div class="search-row">
-          <input
-            type="text"
-            id="yt-search-input"
-            placeholder="search youtube song or artist..."
-            autocomplete="off"
-          />
-          <button type="button" id="search-btn" class="secondary-btn">search</button>
-        </div>
-        <p id="search-status" class="search-status" hidden></p>
-        <ul id="search-results" class="search-results" hidden></ul>
-        <div id="search-pagination" class="search-pagination" hidden>
-          <button type="button" id="search-prev-btn" class="secondary-btn" disabled>previous</button>
-          <span id="search-page-info" class="search-page-info">page 1</span>
-          <button type="button" id="search-next-btn" class="secondary-btn" disabled>next</button>
-        </div>
-      </section>
-
-      <input type="hidden" id="album-name" name="album_name" value="" />
-      <input type="hidden" id="music-link" name="link" value="" />
-
-      <details class="optional-options">
-        <summary>custom title, artist &amp; artwork (optional)</summary>
-        <!-- new: custom song title & artist inputs -->
-        <div class="media-grid">
-        <section class="field-group">
-          <label for="song-title">song title (optional, auto-detected if empty)</label>
-          <input 
-            type="text" 
-            id="song-title" 
-            name="song_title"
-            placeholder="e.g. notion" 
-            autocomplete="off"
-          />
-        </section>
-        <section class="field-group">
-          <label for="artist-name">artist name (optional, auto-detected if empty)</label>
-          <input 
-            type="text" 
-            id="artist-name" 
-            name="artist_name"
-            placeholder="e.g. the rare occasions" 
-            autocomplete="off"
-          />
-        </section>
+    <aside class="sidebar" id="metadata-sidebar" aria-label="Custom metadata and artwork">
+      <div class="brand">
+        <h1>mozaical</h1>
+        <p>Search, tag, and export audio.</p>
       </div>
 
-      <!-- 2. cover & album image grid -->
-      <div class="media-grid">
-        <!-- cover image -->
-        <section class="field-group">
-          <label for="cover-url">input cover image (optional, uses thumbnail if empty)</label>
-          <input 
-            type="url" 
-            id="cover-url" 
+      <details class="optional-options" open>
+        <summary>Custom metadata &amp; artwork</summary>
+
+        <div class="field-group">
+          <label for="song-title">Song title</label>
+          <input
+            type="text"
+            id="song-title"
+            name="song_title"
+            placeholder="Auto-detected if empty"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="artist-name">Artist</label>
+          <input
+            type="text"
+            id="artist-name"
+            name="artist_name"
+            placeholder="Auto-detected if empty"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="cover-url">Cover image URL</label>
+          <input
+            type="url"
+            id="cover-url"
             name="cover_url"
-            placeholder="paste image link (or ctrl+v image)..." 
+            placeholder="Paste image link..."
             autocomplete="off"
           />
           <div class="drop-zone" id="cover-drop">
             <input type="file" id="cover-file" name="cover_file" accept="image/*" hidden />
-            <span class="drop-hint">or drag it here / <strong>browse</strong></span>
-            <img class="preview-img" id="cover-preview" alt="cover preview" width="140" hidden />
+            <span class="drop-hint">Drop image, paste, or <strong>browse</strong></span>
+            <img class="preview-img" id="cover-preview" alt="Cover preview" width="140" hidden />
           </div>
           <p id="cover-status" class="cover-status" hidden></p>
-        </section>
+        </div>
 
-        <!-- album image -->
-        <section class="field-group">
-          <label for="album-url">input album image</label>
-          <input 
-            type="url" 
-            id="album-url" 
+        <div class="field-group">
+          <label for="album-url">Album image URL</label>
+          <input
+            type="url"
+            id="album-url"
             name="album_url"
-            placeholder="paste image link (or ctrl+v image)..." 
+            placeholder="Paste image link..."
             autocomplete="off"
           />
           <div class="drop-zone" id="album-drop">
             <input type="file" id="album-file" name="album_file" accept="image/*" hidden />
-            <span class="drop-hint">or drag it here / <strong>browse</strong></span>
-            <img class="preview-img" id="album-preview" alt="album preview" width="140" hidden />
+            <span class="drop-hint">Drop image, paste, or <strong>browse</strong></span>
+            <img class="preview-img" id="album-preview" alt="Album preview" width="140" hidden />
           </div>
-        </section>
-      </div>
+        </div>
       </details>
+    </aside>
 
-      <!-- 3. select audio format / file -->
-      <section class="field-group">
-        <label>select audio format (WAV / FLAC / M4A)</label>
-        <div class="segmented-control" role="radiogroup">
-          <input type="radio" name="format" id="fmt-wav" value="wav" checked />
-          <label for="fmt-wav">WAV</label>
+    <div class="main-column">
+      <header class="topbar">
+        <button
+          type="button"
+          id="sidebar-toggle"
+          class="icon-btn"
+          aria-controls="metadata-sidebar"
+          aria-expanded="false"
+          aria-label="Toggle metadata panel"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+            <path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
 
-          <input type="radio" name="format" id="fmt-flac" value="flac" />
-          <label for="fmt-flac">FLAC</label>
-
-          <input type="radio" name="format" id="fmt-m4a" value="m4a" />
-          <label for="fmt-m4a">M4A</label>
+        <div class="search-row">
+          <label class="sr-only" for="yt-search-input">Search music</label>
+          <input
+            type="text"
+            id="yt-search-input"
+            placeholder="Search YouTube or Spotify song or artist..."
+            autocomplete="off"
+          />
+          <button type="button" id="search-btn" class="secondary-btn">Search</button>
         </div>
 
-        <div class="audio-upload-bar">
-          <label for="audio-file" class="secondary-btn">
-            or upload local audio (.wav / .flac / .m4a)
-          </label>
-          <input type="file" id="audio-file" name="audio_file" accept=".wav,.flac,.m4a,audio/*" hidden />
-          <span id="audio-filename" class="filename-display">no file selected</span>
+        <div class="segmented-control source-control" role="radiogroup" aria-label="Search source">
+          <input type="radio" name="search_source" id="src-youtube" value="youtube" checked />
+          <label for="src-youtube">YouTube</label>
+          <input type="radio" name="search_source" id="src-itunes" value="itunes" />
+          <label for="src-itunes">Spotify</label>
         </div>
+      </header>
+
+      <section class="results-area" aria-label="Search results">
+        <p id="search-status" class="search-status" hidden></p>
+
+        <div id="search-empty" class="empty-state">
+          <p>Search a song or artist to pick a track, or upload a local audio file.</p>
+          <p>Results will show up here.</p>
+        </div>
+
+        <ul id="search-results" class="search-results" hidden></ul>
+
+        <nav id="search-pagination" class="search-pagination" aria-label="Search result pages" hidden>
+          <button type="button" id="search-prev-btn" class="secondary-btn" disabled>Previous</button>
+          <span id="search-page-info" class="search-page-info">Page 1</span>
+          <button type="button" id="search-next-btn" class="secondary-btn" disabled>Next</button>
+        </nav>
       </section>
+    </div>
 
-      <!-- submit button -->
-      <button type="submit" id="process-btn" class="primary-btn">
-        convert & download
-      </button>
-    </form>
-  </main>
+    <input type="hidden" id="album-name" name="album_name" value="" />
+    <input type="hidden" id="music-link" name="link" value="" />
+
+    <footer class="action-bar">
+      <div class="bar-track is-empty" id="bar-track">
+        <img id="bar-cover" class="bar-cover" alt="" width="48" height="48" hidden />
+        <div class="bar-meta">
+          <strong id="bar-title">No track selected</strong>
+          <span id="bar-artist">Search a track or upload audio</span>
+        </div>
+      </div>
+
+      <div class="segmented-control format-control" role="radiogroup" aria-label="Audio format">
+        <input type="radio" name="format" id="fmt-wav" value="wav" checked />
+        <label for="fmt-wav">WAV</label>
+        <input type="radio" name="format" id="fmt-flac" value="flac" />
+        <label for="fmt-flac">FLAC</label>
+        <input type="radio" name="format" id="fmt-m4a" value="m4a" />
+        <label for="fmt-m4a">M4A</label>
+      </div>
+
+      <div class="audio-upload-bar">
+        <label for="audio-file" class="secondary-btn upload-btn">Upload audio</label>
+        <input type="file" id="audio-file" name="audio_file" accept=".wav,.flac,.m4a,audio/*" hidden />
+        <span id="audio-filename" class="filename-display">No file selected</span>
+      </div>
+
+      <button type="submit" id="process-btn" class="primary-btn">Convert &amp; download</button>
+    </footer>
+  </form>
 
   <script src="js/image-zones.js?v=1"></script>
-  <script src="js/search.js?v=2"></script>
+  <script src="js/search.js?v=3"></script>
   <script src="js/convert.js?v=1"></script>
+  <script src="js/shell.js?v=1"></script>
 </body>
 </html>
