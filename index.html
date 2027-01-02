@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>mozaical</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2" />
-  <link rel="stylesheet" href="style.css?v=9" />
-  <link rel="stylesheet" id="theme-light" href="style-light.css?v=2" media="not all" />
+  <link rel="stylesheet" href="style.css?v=10" />
+  <link rel="stylesheet" id="theme-light" href="style-light.css?v=3" media="not all" />
   <script>
     try {
       if (localStorage.getItem("mozaical.theme") === "light") {
@@ -127,7 +127,47 @@
         </div>
 
         <div class="field-group">
-          <label for="cover-url">Cover image URL</label>
+          <label for="album-name">Album</label>
+          <input
+            type="text"
+            id="album-name"
+            name="album_name"
+            placeholder="Auto-detected if empty"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="field-row-2">
+          <div class="field-group">
+            <label for="track-year">Year</label>
+            <input
+              type="text"
+              id="track-year"
+              name="year"
+              placeholder="YYYY"
+              inputmode="numeric"
+              maxlength="4"
+              autocomplete="off"
+            />
+          </div>
+          <div class="field-group">
+            <label for="track-genre">Genre</label>
+            <input
+              type="text"
+              id="track-genre"
+              name="genre"
+              placeholder="Optional"
+              maxlength="100"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="cover-url">Cover image URL</label>
+            <button type="button" id="cover-clear" class="field-clear-btn" aria-label="Clear cover image" title="Clear cover image" hidden>×</button>
+          </div>
           <input
             type="url"
             id="cover-url"
@@ -144,7 +184,10 @@
         </div>
 
         <div class="field-group">
-          <label for="album-url">Album image URL</label>
+          <div class="field-label-row">
+            <label for="album-url">Album image URL</label>
+            <button type="button" id="album-clear" class="field-clear-btn" aria-label="Clear album image" title="Clear album image" hidden>×</button>
+          </div>
           <input
             type="url"
             id="album-url"
@@ -192,10 +235,18 @@
             <input
               type="text"
               id="yt-search-input"
-              placeholder="Search YouTube or Spotify song or artist..."
+              placeholder="Search YouTube or Spotify song or artist... (/ to focus)"
               autocomplete="off"
               aria-controls="search-history-list"
             />
+            <button
+              type="button"
+              id="search-clear"
+              class="search-clear-btn"
+              aria-label="Clear search"
+              title="Clear search"
+              hidden
+            >×</button>
             <ul
               id="search-history-list"
               class="search-history-dropdown"
@@ -262,7 +313,6 @@
       </section>
     </div>
 
-    <input type="hidden" id="album-name" name="album_name" value="" />
     <input type="hidden" id="music-link" name="link" value="" />
 
     <footer class="action-bar">
@@ -287,16 +337,26 @@
         <label for="audio-file" class="secondary-btn upload-btn">Upload audio</label>
         <input type="file" id="audio-file" name="audio_file" accept=".wav,.flac,.m4a,audio/*" hidden />
         <span id="audio-filename" class="filename-display">No file selected</span>
+        <button
+          type="button"
+          id="audio-clear"
+          class="field-clear-btn"
+          aria-label="Remove uploaded audio"
+          title="Remove uploaded audio"
+          hidden
+        >×</button>
       </div>
 
-      <button type="submit" id="process-btn" class="primary-btn">Convert &amp; download</button>
+      <div class="action-submit-group">
+        <span id="output-filename-preview" class="output-filename-preview" hidden></span>
+        <button type="button" id="cancel-btn" class="secondary-btn cancel-btn" hidden>Cancel</button>
+        <button type="submit" id="process-btn" class="primary-btn">Convert &amp; download</button>
+      </div>
     </footer>
   </form>
 
-  <script src="js/image-zones.js?v=2"></script>
-  <script src="js/search.js?v=5"></script>
-  <script src="js/convert.js?v=2"></script>
-  <script src="js/history.js?v=3"></script>
-  <script src="js/shell.js?v=2"></script>
+  <div id="toast-region" class="toast-region"></div>
+
+  <script type="module" src="js/main.js?v=1"></script>
 </body>
 </html>

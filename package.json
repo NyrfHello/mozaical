@@ -1,0 +1,13 @@
+{
+  "name": "mozaical",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/shell.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
+}

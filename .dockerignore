@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+!.env.example
+temp_downloads/
+data/
+docs/
+tests/
+rate-limiter/target/
+node_modules/
+.vscode/
